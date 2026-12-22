@@ -1,5 +1,7 @@
 # Build outputs and distributions
 dist/
+_site/
+docs/lib/
 packages/node/dist/
 packages/node/src/data.ts
 packages/node/src/map-data.ts

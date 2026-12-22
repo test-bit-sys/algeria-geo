@@ -28,6 +28,7 @@
   [![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)](https://pypi.org/project/algeria-geo/)
   [![TypeScript](https://img.shields.io/badge/typescript-ready-3178C6?logo=typescript&logoColor=white)](https://www.npmjs.com/package/algeria-geo/)
   [![Dépendances](https://img.shields.io/badge/runtime%20deps-0-brightgreen.svg)](#fonctionnalités)
+  [![Démo interactive](https://img.shields.io/badge/Démo_en_ligne-Carte_Interactive-10B981?logo=githubpages&logoColor=white)](https://test-bit-sys.github.io/algeria-geo/)
 
   <br/>
 
@@ -51,10 +52,10 @@
 - [Carte vectorielle SVG et GeoJSON](#carte-vectorielle-svg-et-geojson)
 - [Découpages historiques (48, 58, 69)](#découpages-historiques-48-58-69)
 - [Distributions prêtes à l'emploi (JSON, CSV, SQL)](#distributions-prêtes-à-lemploi)
-- [Source des données et citations](#source-des-données-et-citations)
+- [Sources de données et attributions](#sources-de-données-et-attributions)
 - [Compilation depuis les sources](#compilation-depuis-les-sources)
 - [Contribution](#contribution)
-- [Licence](#licence)
+- [Licence & Mentions légales](#licence--mentions-légales)
 
 ---
 
@@ -75,11 +76,11 @@
 | Niveau | Nombre | Identifiants | Noms disponibles |
 |---|:---:|---|---|
 | **Wilayas** | **69** | `01` à `69` (Code ONS à 2 chiffres) | Arabe, Français, Romanisé ASCII |
-| **Daïras** | **538** | `0101` à `6912` (Code à 4 chiffres) | Arabe, Français, Romanisé ASCII |
-| **Communes** | **1 541** | `0101` à `6912` (Code ONS à 4 chiffres) | Arabe, Français, Romanisé ASCII |
+| **Daïras** | **538** | `0101` à `5801` (Code ONS à 4 chiffres) | Arabe, Français, Romanisé ASCII |
+| **Communes** | **1 541** | `0101` à `5803` (Code ONS à 4 chiffres) | Arabe, Français, Romanisé ASCII |
 
 > [!NOTE]
-> Les noms sont fournis en arabe (`name_ar`) et en français (`name_fr`). Le champ `name_en` correspond à une translittération ASCII dérivée de la graphie officielle. Les codes postaux officiels à 5 chiffres (`post_code`) et les coordonnées GPS (`latitude`, `longitude`) sont vérifiés et disponibles pour les 1 541 communes. Les indicatifs téléphoniques régionaux (`phone_code`) sont renseignés pour l'ensemble des 69 wilayas.
+> Les nouvelles wilayas (59–69) conservent les codes ONS à 4 chiffres d'origine de leurs daïras et communes. Les noms sont fournis en arabe (`name_ar`) et en français (`name_fr`). Le champ `name_en` correspond à une translittération ASCII dérivée de la graphie officielle. Les codes postaux officiels à 5 chiffres (`post_code`) et les coordonnées GPS (`latitude`, `longitude`) sont vérifiés et disponibles pour les 1 541 communes. Les indicatifs téléphoniques régionaux (`phone_code`) sont renseignés pour l'ensemble des 69 wilayas.
 
 ---
 
@@ -113,6 +114,15 @@ uv add algeria-geo
 # poetry
 poetry add algeria-geo
 ```
+
+### Excel & Access (Téléchargement direct)
+
+Pour un usage bureautique, administratif ou en base de données relationnelle sans programmation :
+
+- 🟢 **[algeria_communes_69_simple.xlsx](https://github.com/test-bit-sys/algeria-geo/raw/main/exports/algeria_communes_69_simple.xlsx)** — **Tableau simplifié à 5 colonnes** (`البلدية` | `Commune` | `الرمز البريدي` | `الولاية` | `رقم الولاية`) couvrant les **69 Wilayas**, trié de la wilaya 01 à 69.
+- 📊 **[algeria_geo_69_wilayas.xlsx](https://github.com/test-bit-sys/algeria-geo/raw/main/exports/algeria_geo_69_wilayas.xlsx)** — Classeur Excel complet à 4 onglets (tableau plat complet, 69 Wilayas, 538 Daïras et 1 541 Communes).
+- 📄 **[algeria_communes_69_simple.csv](https://github.com/test-bit-sys/algeria-geo/raw/main/exports/algeria_communes_69_simple.csv)** — Version CSV UTF-8 (avec BOM) du tableau simplifié.
+- 📄 **[algeria_complete.csv](https://github.com/test-bit-sys/algeria-geo/raw/main/exports/algeria_complete.csv)** — Fichier CSV complet UTF-8 (avec BOM) compatible directement avec Microsoft Excel.
 
 ---
 
@@ -154,10 +164,10 @@ console.log(getWilayaByCommune("0319", 58)?.name_fr); // "Laghouat" (Découpage 
 // 4. Recherche par indicatif téléphonique
 console.log(getWilayaByPhoneCode("021")?.name_fr); // "Alger"
 
-// 5. Recherche floue et phonétique
+// 5. Recherche floue, phonétique, alias, Arabizi et par codes
 const results = search("Warqla", { limit: 5 });
 console.log(results.wilayas[0]?.item.name_fr); // "Ouargla"
-console.log(results.wilayas[0]?.score); // 0.85
+console.log(results.wilayas[0]?.score); // 0.8229
 
 // 6. Options pour les menus déroulants HTML / React / Vue
 const options = toDropdownOptions("fr");
@@ -220,14 +230,20 @@ dropdown = geo.to_dropdown_options(lang="fr")
 | `get_communes(wilaya_code, era=69)`| `getCommunes(wilayaCode, era = 69)`| Liste les communes rattachées à une wilaya |
 | `get_all_communes(era=69)` | `getAllCommunes(era = 69)` | Liste l'ensemble des communes d'Algérie pour une époque |
 | `get_communes_by_daira(daira_code)`| `getCommunesByDaira(dairaCode)` | Liste les communes rattachées à une daïra |
+| `get_communes_by_postal_code(post)`| `getCommunesByPostalCode(post)` | Recherche inverse : liste les communes pour un code postal à 5 chiffres |
 | `get_wilaya_by_commune(code, era=69)`| `getWilayaByCommune(code, era = 69)`| Trouve la wilaya parente d'une commune |
-| `get_wilaya_by_phone_code(phone)` | `getWilayaByPhoneCode(phone)` | Trouve la wilaya par son indicatif téléphonique (`"021"`) |
-| `search(query, lang, limit)` | `search(query, langOrOptions, limit)` | Recherche floue multilingue sur toutes les divisions |
-| `get_postal_code(name, wilaya)` | `getPostalCode(name, wilaya)` | Recherche le code postal (lorsque renseigné) |
-| `to_dropdown_options(lang, era)` | `toDropdownOptions(lang, era)` | Prépare les options `{ value, label }` pour selects HTML |
-| `get_map_svg(era=69, ...)` | `getMapSvg(options?)` | Génère la chaîne complète de la carte SVG de l'Algérie |
-| `get_wilaya_svg_path(code)` | `getWilayaSvgPath(code)` | Renvoie la géométrie vectorielle (`d`) d'une wilaya |
-| `WILAYA_SVG_PATHS` | `WILAYA_SVG_PATHS` | Dictionnaire associant chaque code de wilaya à son tracé SVG |
+| `get_wilaya_by_phone_code(phone)` | `getWilayaByPhoneCode(phone)` | Trouve la wilaya principale par son indicatif téléphonique (`"021"`) |
+| `get_wilayas_by_phone_code(phone)` | `getWilayasByPhoneCode(phone)` | Liste toutes les wilayas partageant un indicatif (`"025"`, `"029"`) |
+| `search(query, lang, limit)` | `search(query, langOrOptions, limit)` | Recherche floue multilingue, Arabizi, alias et codes numériques |
+| `get_postal_code(name, wilaya, era)` | `getPostalCode(name, wilaya, era)` | Recherche le code postal (filtre wilaya et époque optionnels) |
+| `get_distance_km(origin, dest)` | `getDistanceKm(origin, dest)` | Distance Haversine en km entre deux communes ou coordonnées GPS |
+| `get_nearest_commune(lat, lon, era)` | `getNearestCommune(lat, lon, era)` | Trouve la commune (et sa wilaya) la plus proche de coordonnées WGS84 |
+| `to_dropdown_options(lang, era)` | `toDropdownOptions(lang, era)` | Prépare les options `{ value, label }` des wilayas pour selects HTML |
+| `to_daira_dropdown_options(w, lang, era)` | `toDairaDropdownOptions(w, lang, era)` | Prépare les options `{ value, label }` des daïras d'une wilaya |
+| `to_commune_dropdown_options(w, lang, era)` | `toCommuneDropdownOptions(w, lang, era)` | Prépare les options `{ value, label }` des communes d'une wilaya |
+| `get_map_svg(era=69, ...)` | `getMapSvg(options?)` | Génère la carte SVG avec frontières historiques fusionnées (48, 58, 69) |
+| `get_wilaya_svg_path(code, era=69)` | `getWilayaSvgPath(code, era = 69)` | Renvoie la géométrie vectorielle (`d`) d'une wilaya pour une époque |
+| `WILAYA_SVG_PATHS` | `WILAYA_SVG_PATHS` | Dictionnaire associant chaque code de wilaya (69) à son tracé SVG |
 
 ---
 
@@ -235,11 +251,14 @@ dropdown = geo.to_dropdown_options(lang="fr")
 
 `algeria-geo` intègre une carte vectorielle de haute précision (projection Web Mercator) couvrant l'ensemble des **69 wilayas**, avec des frontières alignées et des attributs sémantiques complets (`id="wilaya-XX"`, `data-code="XX"`, `data-name-ar`, `data-name-fr`, `data-phone-code`, etc.).
 
-### Fichiers disponibles dans [`dist/maps/`](dist/maps/) :
+### Cartes sources et distributions vectorielles :
 
-- [`dist/maps/algeria-69.svg`](dist/maps/algeria-69.svg) : SVG autonome et responsive avec styles CSS de survol intégrés.
-- [`dist/maps/algeria-69.min.svg`](dist/maps/algeria-69.min.svg) : Version minifiée optimisée pour les applications web rapides.
-- [`dist/maps/algeria-69.geojson`](dist/maps/algeria-69.geojson) : Polygones géographiques compatibles avec Leaflet, Mapbox, D3 et QGIS.
+Les cartes canoniques se trouvent dans [`data/maps/`](data/maps/) (les versions historiques, minifiées et simplifiées sont publiées dans les [GitHub Releases](https://github.com/test-bit-sys/algeria-geo/releases/latest) ou générées dans `dist/maps/` via `python scripts/build.py`) :
+
+- [`data/maps/algeria-69.svg`](data/maps/algeria-69.svg) : SVG autonome et responsive (69 wilayas) avec styles CSS de survol intégrés.
+- [`data/maps/algeria-69.geojson`](data/maps/algeria-69.geojson) : Polygones WGS84 (RFC 7946) compatibles avec Leaflet, Mapbox, D3 et QGIS.
+- `dist/maps/algeria-{69,58,48}.svg` et `*.min.svg` : Cartes SVG historiques aux frontières fusionnées (48, 58, 69).
+- `dist/maps/algeria-69.simplified.geojson` : Version GeoJSON allégée pour le chargement rapide côté web.
 
 ### Utilisation en TypeScript / JavaScript
 
@@ -319,20 +338,19 @@ communes_69 = geo.get_communes("59", era=69)
 
 ## Distributions prêtes à l'emploi
 
-Les distributions générées se trouvent dans le dossier [`dist/`](dist/) :
+Les archives de distribution précompilées sont jointes aux [GitHub Releases](https://github.com/test-bit-sys/algeria-geo/releases/latest) et peuvent être générées localement dans `dist/` via `python scripts/build.py` :
 
 | Fichier | Format | Description |
 |---|:---:|---|
-| [`dist/wilayas.min.json`](dist/wilayas.min.json) | JSON | Tableau minifié des 69 wilayas avec décompte des daïras/communes |
-| [`dist/dairas.min.json`](dist/dairas.min.json) | JSON | Tableau minifié des 538 daïras avec affiliation historique |
-| [`dist/communes.min.json`](dist/communes.min.json) | JSON | Tableau minifié des 1 541 communes avec affiliation historique |
-| [`dist/tree.min.json`](dist/tree.min.json) | JSON | Arbre hiérarchique imbriqué : Wilayas ➔ Daïras ➔ Communes |
-| [`dist/csv/*.csv`](dist/csv/) | CSV | Exports CSV en UTF-8 avec BOM (compatible Excel) |
-| [`dist/algeria_geo.sql`](dist/algeria_geo.sql) | SQL | Script DDL et INSERT prêt pour PostgreSQL et SQLite |
-| [`dist/algeria_geo.mysql.sql`](dist/algeria_geo.mysql.sql) | SQL | Script optimisé pour MySQL 8 et MariaDB (`utf8mb4`) |
-| [`dist/maps/algeria-69.svg`](dist/maps/algeria-69.svg) | SVG | Carte vectorielle des 69 wilayas avec attributs sémantiques |
-| [`dist/maps/algeria-69.min.svg`](dist/maps/algeria-69.min.svg) | SVG | Version SVG minifiée optimisée pour les applications web |
-| [`dist/maps/algeria-69.geojson`](dist/maps/algeria-69.geojson) | GeoJSON | Polygones WGS84 pour Leaflet, Mapbox, D3 et QGIS |
+| `dist/wilayas.min.json` | JSON | Tableau minifié des 69 wilayas avec décompte des daïras/communes |
+| `dist/dairas.min.json` | JSON | Tableau minifié des 538 daïras avec affiliation historique |
+| `dist/communes.min.json` | JSON | Tableau minifié des 1 541 communes avec affiliation historique |
+| `dist/tree.min.json` | JSON | Arbre hiérarchique imbriqué : Wilayas ➔ Daïras ➔ Communes |
+| `dist/csv/*.csv` | CSV | Exports CSV en UTF-8 avec BOM (compatible Excel) |
+| `dist/algeria_geo.sql` | SQL | Script DDL et INSERT prêt pour PostgreSQL et SQLite |
+| `dist/algeria_geo.mysql.sql` | SQL | Script optimisé pour MySQL 8 et MariaDB (`utf8mb4`) |
+| `dist/maps/algeria-{69,58,48}.svg` | SVG | Cartes vectorielles par époque avec attributs sémantiques (et `.min.svg`) |
+| `dist/maps/algeria-69.geojson` | GeoJSON | Polygones WGS84 haute précision (plus `algeria-69.simplified.geojson` pour le web) |
 
 ---
 
@@ -360,13 +378,16 @@ Consultez [NOTICE](NOTICE) et [LICENSE](LICENSE) pour plus de détails.
 ## Compilation depuis les sources
 
 ```bash
-# 1. Valider l'intégrité des données canoniques
-python scripts/build.py --check
+# 1. Valider strictement l'intégrité des données canoniques
+python scripts/build.py --check --strict
 
-# 2. Générer les distributions (JSON, CSV, SQL, packages)
+# 2. Générer les distributions (JSON, CSV, SQL, cartes, packages)
 python scripts/build.py
 
-# 3. Réimporter les dernières sources officielles
+# 3. Régénérer les exports Excel et CSV
+python scripts/export_excel.py
+
+# 4. Réimporter les dernières sources officielles
 python scripts/import_source.py
 python scripts/build.py
 ```

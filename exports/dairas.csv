@@ -23,11 +23,6 @@
 0304,03,سيدي مخلوف,Sidi Makhlouf
 0306,03,حاسي الرمل,Hassi R'Mel
 0307,03,عين ماضي,Aïn Madhi
-0310,59,قلتة سيدي سعد,Gueltat Sidi Saad
-0313,59,بريدة,Brida
-0314,59,الغيشة,El Ghicha
-0319,59,أفلو,Aflou
-0321,59,وادي مرة,Oued Morra
 0401,04,أم البواقي,Oum El Bouaghi
 0402,04,عين البيضاء,Aïn Beida
 0403,04,عين مليلة,Aïn M’Lila
@@ -49,12 +44,9 @@
 0509,05,نقاوس,N’Gaous
 0516,05,آريس,Arris
 0519,05,عين جاسر,Aïn Djasser
-0529,60,سقانة,Seggana
 0530,05,إيشمول,Ichmoul
 0535,05,بوزينة,Bouzina
 0536,05,الشمرة,Chemora
-0542,60,بريكة,Barika
-0543,60,الجزار,Djezzar
 0544,05,تكوت,T’Kout
 0545,05,عين التوتة,Aïn Touta
 0547,05,ثنية العابد,Teniet El Abed
@@ -84,9 +76,6 @@
 0711,07,سيدي عقبة,Sidi Okba
 0712,07,مشونش,M’Chounèche
 0715,07,زريبة الوادي,Zeribet El Oued
-0717,61,القنطرة,El Kantara
-0719,61,الوطاية,El Outaya
-0720,61,جمورة,Djemourah
 0721,07,طولقة,Tolga
 0724,07,أورلال,Ourlal
 0726,07,فوغالة,Foughala
@@ -122,10 +111,8 @@
 1102,11,أباليسا,Abalessa
 1106,11,تاظروك,Tazrouk
 1201,12,تبسة,Tébessa
-1202,62,بئر العاتر,Bir El Ater
 1203,12,الشريعة,Chéria
 1205,12,العوينات,El Aouinet
-1209,62,نقرين,Negrine
 1210,12,بئر مقدم,Bir Mokkadem
 1211,12,الكويف,El Kouif
 1212,12,مرسط,Morsott
@@ -145,12 +132,10 @@
 1324,13,بن سكران,Bensekrane
 1326,13,الحناية,Hennaya
 1327,13,مغنية,Maghnia
-1332,63,العريشة,El Aricha
 1335,13,سبدو,Sebdou
 1338,13,بني بوسعيد,Béni Boussaïd
 1339,13,مرسى بن مهيدي,Marsa Ben M’Hidi
 1340,13,ندرومة,Nédroma
-1341,63,سيدي الجيلالي,Sidi Djillali
 1344,13,حنين,Honaïne
 1350,13,شتوان,Chetouane
 1351,13,المنصورة,Mansourah
@@ -164,15 +149,13 @@
 1421,14,مغيلة,Meghila
 1427,14,فرندة,Frenda
 1428,14,عين كرمس,Aïn Kermes
-1429,64,قصر الشلالة,Ksar Chellala
 1433,14,وادي ليلي,Oued Lili
 1434,14,مشرع الصفا,Mechraa Sfa
-1435,64,حمادية,Hamadia
-1501,15,تيزى وزو,Tizi Ouzou
+1501,15,تيزي وزو,Tizi Ouzou
 1502,15,عين الحمام,Aïn El Hammam
 1509,15,ماكودة,Makouda
 1510,15,ذراع الميزان,Draa El Mizan
-1511,15,تيزى غنيف,Tizi Ghenif
+1511,15,تيزي غنيف,Tizi Ghenif
 1517,15,ايفرحونن,Iferhounène
 1518,15,عزازقة,Azzazga
 1521,15,الاربعاء نايت ايراثن,Larbaa Nath-Iraten
@@ -191,16 +174,10 @@
 1552,15,بني يني,Béni Yenni
 1701,17,الجلفة,Djelfa
 1704,17,حاسي بحبح,Hassi Bahbah
-1707,66,فيض البطمة,Faïdh El Botma
-1708,65,البيرين,Birine
 1714,17,الإدريسية,El Idrissia
-1717,66,مسعد,Messaad
-1719,65,سيدي لعجال,Sidi Ladjel
-1720,65,حد الصحاري,Had Sahary
 1725,17,دار الشيوخ,Dar Chioukh
 1726,17,الشارف,Charef
 1730,17,عين الإبل,Aïn El Ibel
-1731,65,عين وسارة,Aïn Ouessara
 1801,18,جيجل,Jijel
 1803,18,العوانة,El Aouana
 1804,18,زيامة منصورية,Ziamah Mansouriah
@@ -214,19 +191,19 @@
 1824,18,تاكسانة,Texenna
 1901,19,سطيف,Sétif
 1902,19,العين الكبيرة,Aïn El Kebira
-1903,19,بنى عزيز,Beni Aziz
+1903,19,بني عزيز,Beni Aziz
 1908,19,بئر العرش,Bir El Arch
 1916,19,بابور,Babor
 1917,19,قجال,Guijel
 1920,19,العلمة,El Eulma
 1921,19,جميلة,Djemila
-1922,19,بنى ورتيلان,Beni Ourtilane
+1922,19,بني ورتيلان,Beni Ourtilane
 1926,19,عين أرنات,Aïn Arnat
 1927,19,عموشة,Amoucha
 1928,19,عين ولمان,Aïn Oulmène
 1930,19,بوعنداس,Bouandas
 1932,19,حمام السخونة,Hammam Sokhna
-1939,19,صالح باى,Salah Bey
+1939,19,صالح باي,Salah Bey
 1940,19,عين أزال,Aïn Azel
 1941,19,قنزات,Gunzet
 1943,19,بوقاعة,Bougaa
@@ -235,7 +212,7 @@
 2001,20,سعيدة,Saïda
 2003,20,عين الحجر,Aïn El Hadjar
 2006,20,يوب,Youb
-2009,20,سيدى بوبكر,Sidi Boubekeur
+2009,20,سيدي بوبكر,Sidi Boubekeur
 2010,20,الحساسنة,Al Hassasna
 2014,20,أولاد ابراهيم,Ouled Brahim
 2101,21,سكيكدة,Skikda
@@ -246,7 +223,7 @@
 2113,21,أولاد عطية,Ouled Atia
 2115,21,الزيتونة,Zitouna
 2116,21,الحروش,El Harrouch
-2119,21,سيدى مزغيش,Sidi Mezghiche
+2119,21,سيدي مزغيش,Sidi Mezghiche
 2123,21,رمضان جمال,Ramdane Djamel
 2126,21,تمالوس,Tamalous
 2127,21,عين قشرة,Aïn Kechera
@@ -291,48 +268,34 @@
 2512,25,ابن زياد,Ibn Ziad
 2601,26,المدية,Médéa
 2602,26,وزرة,Ouzera
-2604,67,عين بوسيف,Aïn Boucif
 2607,26,العمارية,El Omaria
 2609,26,القلب الكبير,EL Guelb El Kebir
-2618,67,شلالة العذاورة,Chelalet El Adhaoura
 2626,26,سيدي نعمان,Sidi Naamane
-2632,67,عزيز,Aziz
 2633,26,السواقي,Souagui
-2635,67,قصر البخاري,Ksar El Boukhari
 2636,26,العزيزية,El Azizia
-2638,67,الشهبونية,Chahbounia
 2643,26,وامري,Ouamri
 2644,26,سي المحجوب,Si Mahdjoub
 2646,26,بني سليمان,Béni Slimane
 2647,26,البرواقية,Berrouaghia
 2648,26,سغوان,Seghouane
 2652,26,تابلاط,Tablat
-2658,67,أولاد عنتر,Ouled Antar
 2701,27,مستغانم,Mostaganem
 2705,27,عين نويسي,Aïn Nouicy
 2706,27,حاسي معمش,Hassi Mameche
 2707,27,عين تادلس,Aïn Tédeles
 2711,27,خير الدين,Kheir Eddine
 2712,27,سيدي علي,Sidi Ali
-2716,27,سيدى الاخضر,Sidi Lakhdar
+2716,27,سيدي الاخضر,Sidi Lakhdar
 2717,27,عشعاشة,Achacha
 2719,27,بوقيراط,Bouguirat
 2722,27,ماسرة,Masra
 2801,28,المسيلة,M’Sila
 2803,28,حمام الضلعة,Hammam Dhalaa
 2804,28,أولاد دراج,Ouled Derradj
-2807,68,الخبانة,Khoubana
 2809,28,الشلال,Chellal
 2811,28,مقرة,Magra
 2816,28,سيدي عيسى,Sidi Aïssa
 2817,28,عين الحجل,Aïn El Hadjel
-2820,68,بوسعادة,Bou Saada
-2821,68,أولاد سيدي إبراهيم,Ouled Sidi Brahim
-2822,68,سيدي عامر,Sidi Ameur
-2824,68,بن سرور,Ben Srour
-2841,68,عين الملح,Aïn El Meleh
-2842,68,امجدل,Medjedel
-2847,68,جبل مساعد,Djebel Messaad
 2901,29,معسكر,Mascara
 2902,29,بوحنيفية,Bouhanifia
 2903,29,تيزي,Tizi
@@ -367,11 +330,8 @@
 3202,32,روقاصة,Rogassa
 3204,32,بريزينة,Brézina
 3206,32,بوعلام,Boualem
-3207,69,الأبيض سيدي الشيخ,El Abiodh Sidi Cheikh
 3210,32,بوقطب,Bougtoub
-3213,69,بوسمغون,Boussemghoun
-3214,69,الشلالة,Chellala
-3301,33,إيليزي,Illizi
+3301,33,إليزي,Illizi
 3303,33,دبداب,Deb Deb
 3304,33,برج عمر ادريس,Bordj Omar Driss
 3306,33,إن أميناس,In Amenas
@@ -537,3 +497,43 @@
 5701,57,المغير,El Meghaier
 5706,57,جامعة,Djamaâ
 5801,58,المنيعة,El Meniaâ
+0310,59,قلتة سيدي سعد,Gueltat Sidi Saad
+0313,59,بريدة,Brida
+0314,59,الغيشة,El Ghicha
+0319,59,أفلو,Aflou
+0321,59,وادي مرة,Oued Morra
+0529,60,سقانة,Seggana
+0542,60,بريكة,Barika
+0543,60,الجزار,Djezzar
+0717,61,القنطرة,El Kantara
+0719,61,الوطاية,El Outaya
+0720,61,جمورة,Djemourah
+1202,62,بئر العاتر,Bir El Ater
+1209,62,نقرين,Negrine
+1332,63,العريشة,El Aricha
+1341,63,سيدي الجيلالي,Sidi Djillali
+1429,64,قصر الشلالة,Ksar Chellala
+1435,64,حمادية,Hamadia
+1708,65,البيرين,Birine
+1719,65,سيدي لعجال,Sidi Ladjel
+1720,65,حد الصحاري,Had Sahary
+1731,65,عين وسارة,Aïn Ouessara
+1707,66,فيض البطمة,Faïdh El Botma
+1717,66,مسعد,Messaad
+2604,67,عين بوسيف,Aïn Boucif
+2618,67,شلالة العذاورة,Chelalet El Adhaoura
+2632,67,عزيز,Aziz
+2635,67,قصر البخاري,Ksar El Boukhari
+2638,67,الشهبونية,Chahbounia
+2658,67,أولاد عنتر,Ouled Antar
+2807,68,الخبانة,Khoubana
+2820,68,بوسعادة,Bou Saada
+2821,68,أولاد سيدي إبراهيم,Ouled Sidi Brahim
+2822,68,سيدي عامر,Sidi Ameur
+2824,68,بن سرور,Ben Srour
+2841,68,عين الملح,Aïn El Meleh
+2842,68,امجدل,Medjedel
+2847,68,جبل مساعد,Djebel Messaad
+3207,69,الأبيض سيدي الشيخ,El Abiodh Sidi Cheikh
+3213,69,بوسمغون,Boussemghoun
+3214,69,الشلالة,Chellala

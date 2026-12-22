@@ -2,14 +2,14 @@
 
 <p align="right">
   <strong>English</strong> &nbsp;|&nbsp;
-  <a href="./README.ar.md">العربية</a> &nbsp;|&nbsp;
-  <a href="./README.fr.md">Français</a>
+  <a href="https://github.com/test-bit-sys/algeria-geo/blob/main/README.ar.md">العربية</a> &nbsp;|&nbsp;
+  <a href="https://github.com/test-bit-sys/algeria-geo/blob/main/README.fr.md">Français</a>
 </p>
 
 <div align="center">
 
   <a href="https://github.com/test-bit-sys/algeria-geo">
-    <img src="assets/logo.png" alt="algeria-geo logo" width="720" style="border-radius: 16px; max-width: 100%; box-shadow: 0 10px 30px rgba(0,0,0,0.3);" />
+    <img src="https://raw.githubusercontent.com/test-bit-sys/algeria-geo/main/assets/logo.png" alt="algeria-geo logo" width="720" style="border-radius: 16px; max-width: 100%; box-shadow: 0 10px 30px rgba(0,0,0,0.3);" />
   </a>
 
   <br/><br/>
@@ -24,10 +24,11 @@
   [![CI](https://github.com/test-bit-sys/algeria-geo/actions/workflows/ci.yml/badge.svg)](https://github.com/test-bit-sys/algeria-geo/actions/workflows/ci.yml)
   [![PyPI](https://img.shields.io/pypi/v/algeria-geo?logo=pypi&color=blue)](https://pypi.org/project/algeria-geo/)
   [![npm](https://img.shields.io/npm/v/algeria-geo?logo=npm&color=red)](https://www.npmjs.com/package/algeria-geo/)
-  [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+  [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/test-bit-sys/algeria-geo/blob/main/LICENSE)
   [![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)](https://pypi.org/project/algeria-geo/)
   [![TypeScript](https://img.shields.io/badge/typescript-ready-3178C6?logo=typescript&logoColor=white)](https://www.npmjs.com/package/algeria-geo/)
   [![Runtime Dependencies](https://img.shields.io/badge/runtime%20deps-0-brightgreen.svg)](#features)
+  [![Live Demo](https://img.shields.io/badge/Live_Demo-Interactive_Map-10B981?logo=githubpages&logoColor=white)](https://test-bit-sys.github.io/algeria-geo/)
 
   <br/>
 
@@ -51,10 +52,10 @@
 - [Interactive SVG Map & GeoJSON](#interactive-svg-map--geojson)
 - [Historical Eras (48, 58, 69)](#historical-eras-48-58-69)
 - [Data Distributions (JSON, CSV, SQL)](#data-distributions)
-- [Data Source & Provenance](#data-source--provenance)
+- [Data Sources & Attributions](#data-sources--attributions)
 - [Building from Source](#building-from-source)
 - [Contributing](#contributing)
-- [License](#license)
+- [License & Legal Notices](#license--legal-notices)
 
 ---
 
@@ -75,11 +76,11 @@
 | Level | Count | Identifiers | Available Names |
 |---|:---:|---|---|
 | **Wilayas** (ولاية) | **69** | `01` – `69` (ONS 2-digit) | Arabic, French, ASCII romanized |
-| **Dairas** (دائرة) | **538** | `0101` – `6912` (4-digit) | Arabic, French, ASCII romanized |
-| **Communes** (بلدية) | **1,541** | `0101` – `6912` (ONS 4-digit) | Arabic, French, ASCII romanized |
+| **Dairas** (دائرة) | **538** | `0101` – `5801` (4-digit ONS) | Arabic, French, ASCII romanized |
+| **Communes** (بلدية) | **1,541** | `0101` – `5803` (4-digit ONS) | Arabic, French, ASCII romanized |
 
 > [!NOTE]
-> Names are provided in Arabic (`name_ar`) and French (`name_fr`). The `name_en` attribute contains an ASCII-safe representation derived from official romanization. Official 5-digit postal codes (`post_code`) and GPS coordinates (`latitude`, `longitude`) are verified and available across all 1,541 communes. Telephone area codes (`phone_code`) are provided for all 69 wilayas.
+> Wilayas 59–69 keep their existing 4-digit ONS daira and commune identifiers from their parent wilayas. Names are provided in Arabic (`name_ar`) and French (`name_fr`). The `name_en` attribute contains an ASCII-safe representation derived from official romanization. Official 5-digit postal codes (`post_code`) and GPS coordinates (`latitude`, `longitude`) are verified and available across all 1,541 communes. Telephone area codes (`phone_code`) are provided for all 69 wilayas.
 
 ---
 
@@ -113,6 +114,15 @@ uv add algeria-geo
 # poetry
 poetry add algeria-geo
 ```
+
+### Excel & Access (Direct Download)
+
+For office workflows, administrative analysis, and relational databases without coding:
+
+- 🟢 **[algeria_communes_69_simple.xlsx](https://github.com/test-bit-sys/algeria-geo/raw/main/exports/algeria_communes_69_simple.xlsx)** — **Simplified 5-column table** (`البلدية` | `Commune` | `الرمز البريدي` | `الولاية` | `رقم الولاية`) across all **69 Wilayas**, sorted logically from Wilaya 01 to Wilaya 69.
+- 📊 **[algeria_geo_69_wilayas.xlsx](https://github.com/test-bit-sys/algeria-geo/raw/main/exports/algeria_geo_69_wilayas.xlsx)** — Complete Excel workbook with 4 sheets: Comprehensive Flat Table (Wilaya + Daïra + Commune with postal codes & coordinates), 69 Wilayas, 538 Daïras, and 1,541 Communes.
+- 📄 **[algeria_communes_69_simple.csv](https://github.com/test-bit-sys/algeria-geo/raw/main/exports/algeria_communes_69_simple.csv)** — Clean CSV version of the simplified table (UTF-8 with BOM).
+- 📄 **[algeria_complete.csv](https://github.com/test-bit-sys/algeria-geo/raw/main/exports/algeria_complete.csv)** — Full UTF-8 (with BOM) CSV dataset that opens seamlessly in Microsoft Excel without Arabic character encoding issues.
 
 ---
 
@@ -154,10 +164,10 @@ console.log(getWilayaByCommune("0319", 58)?.name_fr); // "Laghouat" (Era 58)
 // 4. Telephone area code lookup
 console.log(getWilayaByPhoneCode("021")?.name_fr); // "Alger"
 
-// 5. Cross-script fuzzy search
+// 5. Cross-script fuzzy search (Arabic, French, English aliases, Arabizi & codes)
 const results = search("Warqla", { limit: 5 });
 console.log(results.wilayas[0]?.item.name_ar); // "ورقلة"
-console.log(results.wilayas[0]?.score); // 0.85
+console.log(results.wilayas[0]?.score); // 0.8229
 
 // 6. UI select dropdown options
 const options = toDropdownOptions("ar");
@@ -220,14 +230,20 @@ dropdown = geo.to_dropdown_options(lang="fr")
 | `get_communes(wilaya_code, era=69)`| `getCommunes(wilayaCode, era = 69)`| List all communes belonging to a wilaya |
 | `get_all_communes(era=69)` | `getAllCommunes(era = 69)` | List all communes across Algeria for an era |
 | `get_communes_by_daira(daira_code)`| `getCommunesByDaira(dairaCode)` | List all communes within a specific daira |
+| `get_communes_by_postal_code(post)`| `getCommunesByPostalCode(post)` | Reverse lookup: find all communes matching a 5-digit postal code |
 | `get_wilaya_by_commune(code, era=69)`| `getWilayaByCommune(code, era = 69)`| Reverse lookup: find the wilaya of a commune |
-| `get_wilaya_by_phone_code(phone)` | `getWilayaByPhoneCode(phone)` | Look up wilaya by phone area code (e.g. `"021"`) |
-| `search(query, lang, limit)` | `search(query, langOrOptions, limit)` | Multi-lingual fuzzy search across all divisions |
-| `get_postal_code(name, wilaya)` | `getPostalCode(name, wilaya)` | Look up postal code (when populated) |
-| `to_dropdown_options(lang, era)` | `toDropdownOptions(lang, era)` | Prepare `{ value, label }` options for HTML selects |
-| `get_map_svg(era=69, ...)` | `getMapSvg(options?)` | Generate standalone SVG map of Algeria |
-| `get_wilaya_svg_path(code)` | `getWilayaSvgPath(code)` | Return SVG path geometry for a wilaya (`d` attribute) |
-| `WILAYA_SVG_PATHS` | `WILAYA_SVG_PATHS` | Dictionary/Record mapping wilaya code to SVG path `d` |
+| `get_wilaya_by_phone_code(phone)` | `getWilayaByPhoneCode(phone)` | Look up primary wilaya by phone area code (e.g. `"021"`) |
+| `get_wilayas_by_phone_code(phone)` | `getWilayasByPhoneCode(phone)` | List all wilayas sharing a phone area code (e.g. `"025"`, `"029"`) |
+| `search(query, lang, limit)` | `search(query, langOrOptions, limit)` | Multi-lingual, Arabizi, alias & numeric code search across all divisions |
+| `get_postal_code(name, wilaya, era)` | `getPostalCode(name, wilaya, era)` | Look up 5-digit postal code by commune name (optional wilaya & era filter) |
+| `get_distance_km(origin, dest)` | `getDistanceKm(origin, dest)` | Haversine distance in kilometers between two communes or coordinates |
+| `get_nearest_commune(lat, lon, era)` | `getNearestCommune(lat, lon, era)` | Find the nearest commune and its wilaya (for an era) to WGS84 coordinates |
+| `to_dropdown_options(lang, era)` | `toDropdownOptions(lang, era)` | Prepare `{ value, label }` options for wilaya HTML selects |
+| `to_daira_dropdown_options(w, lang, era)` | `toDairaDropdownOptions(w, lang, era)` | Prepare `{ value, label }` options for dairas of a wilaya |
+| `to_commune_dropdown_options(w, lang, era)` | `toCommuneDropdownOptions(w, lang, era)` | Prepare `{ value, label }` options for communes of a wilaya |
+| `get_map_svg(era=69, ...)` | `getMapSvg(options?)` | Generate standalone SVG map with merged boundaries for era 48, 58, or 69 |
+| `get_wilaya_svg_path(code, era=69)` | `getWilayaSvgPath(code, era = 69)` | Return SVG path geometry (`d` attribute) for a wilaya in a given era |
+| `WILAYA_SVG_PATHS` | `WILAYA_SVG_PATHS` | Dictionary/Record mapping era-69 wilaya code to SVG path `d` |
 
 ---
 
@@ -235,13 +251,14 @@ dropdown = geo.to_dropdown_options(lang="fr")
 
 `algeria-geo` includes a precision vector map (Web Mercator projection) covering all **69 wilayas**, with matching boundaries and semantic attributes (`id="wilaya-XX"`, `data-code="XX"`, `data-name-ar`, `data-name-fr`, `data-phone-code`, `data-era`, `data-dairas`, `data-communes`).
 
-### Pre-Built Vector Distributions
+### Source & Pre-Built Vector Distributions
 
-Located in [`dist/maps/`](dist/maps/):
+Canonical vector maps live in [`data/maps/`](https://github.com/test-bit-sys/algeria-geo/blob/main/data/maps/) (and built historical/minified/simplified variants are published in [GitHub Releases](https://github.com/test-bit-sys/algeria-geo/releases/latest) or generated locally into `dist/maps/` via `python scripts/build.py`):
 
-- [`dist/maps/algeria-69.svg`](dist/maps/algeria-69.svg): Clean, responsive SVG with default styles and hover effects.
-- [`dist/maps/algeria-69.min.svg`](dist/maps/algeria-69.min.svg): Minified SVG for production web applications and delivery dashboards.
-- [`dist/maps/algeria-69.geojson`](dist/maps/algeria-69.geojson): GeoJSON polygons compatible with Leaflet, Mapbox, D3, and QGIS.
+- [`data/maps/algeria-69.svg`](https://github.com/test-bit-sys/algeria-geo/blob/main/data/maps/algeria-69.svg): Clean, responsive 69-wilaya SVG with default styles and hover effects.
+- [`data/maps/algeria-69.geojson`](https://github.com/test-bit-sys/algeria-geo/blob/main/data/maps/algeria-69.geojson): RFC 7946 WGS84 GeoJSON polygons compatible with Leaflet, Mapbox, D3, and QGIS.
+- `dist/maps/algeria-{69,58,48}.svg` & `*.min.svg`: Generated era-accurate SVG maps (with merged historical boundaries for 48 & 58 wilayas).
+- `dist/maps/algeria-69.simplified.geojson`: Lightweight web-optimized GeoJSON generated by `scripts/build.py`.
 
 ### TypeScript / JavaScript Usage
 
@@ -327,22 +344,24 @@ communes_69 = geo.get_communes("59", era=69)
    <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=test-bit-sys/algeria-geo&type=date&legend=top-left" />
  </picture>
 </a>
+
+---
+
 ## Data Distributions
 
-Pre-built distribution files are located in the [`dist/`](dist/) folder:
+Pre-built distribution bundles are attached to [GitHub Releases](https://github.com/test-bit-sys/algeria-geo/releases/latest) and can be generated locally into `dist/` at any time with `python scripts/build.py`:
 
 | File | Format | Description |
 |---|:---:|---|
-| [`dist/wilayas.min.json`](dist/wilayas.min.json) | JSON | Minified array of all 69 wilayas with daira/commune counts |
-| [`dist/dairas.min.json`](dist/dairas.min.json) | JSON | Minified array of all 538 dairas with historical wilaya codes |
-| [`dist/communes.min.json`](dist/communes.min.json) | JSON | Minified array of all 1,541 communes with lineage |
-| [`dist/tree.min.json`](dist/tree.min.json) | JSON | Nested tree: Wilayas ➔ Dairas ➔ Communes |
-| [`dist/csv/*.csv`](dist/csv/) | CSV | UTF-8 with BOM CSV exports for Excel and data pipelines |
-| [`dist/algeria_geo.sql`](dist/algeria_geo.sql) | SQL | Ready-to-run DDL and INSERT statements for PostgreSQL & SQLite |
-| [`dist/algeria_geo.mysql.sql`](dist/algeria_geo.mysql.sql) | SQL | Optimized SQL script for MySQL 8 and MariaDB (`utf8mb4`) |
-| [`dist/maps/algeria-69.svg`](dist/maps/algeria-69.svg) | SVG | Vector SVG map with all 69 wilayas and semantic data attributes |
-| [`dist/maps/algeria-69.min.svg`](dist/maps/algeria-69.min.svg) | SVG | Minified SVG map for fast frontend loading |
-| [`dist/maps/algeria-69.geojson`](dist/maps/algeria-69.geojson) | GeoJSON | Polygons in Web Mercator / WGS84 for Leaflet, Mapbox, D3 & QGIS |
+| `dist/wilayas.min.json` | JSON | Minified array of all 69 wilayas with daira/commune counts |
+| `dist/dairas.min.json` | JSON | Minified array of all 538 dairas with historical wilaya codes |
+| `dist/communes.min.json` | JSON | Minified array of all 1,541 communes with lineage |
+| `dist/tree.min.json` | JSON | Nested tree: Wilayas ➔ Dairas ➔ Communes |
+| `dist/csv/*.csv` | CSV | UTF-8 with BOM CSV exports for Excel and data pipelines |
+| `dist/algeria_geo.sql` | SQL | Ready-to-run DDL and INSERT statements for PostgreSQL & SQLite |
+| `dist/algeria_geo.mysql.sql` | SQL | Optimized SQL script for MySQL 8 and MariaDB (`utf8mb4`) |
+| `dist/maps/algeria-{69,58,48}.svg` | SVG | Era-accurate vector SVG maps with semantic data attributes (and `.min.svg`) |
+| `dist/maps/algeria-69.geojson` | GeoJSON | Full-resolution RFC 7946 WGS84 polygons (plus `algeria-69.simplified.geojson` for fast web rendering) |
 
 ---
 
@@ -363,20 +382,23 @@ The administrative boundaries, nomenclature, postal codes, and coordinates in **
 4. **Vector SVG & GeoJSON Boundaries:**
    - Wilaya boundary geometries and vector coordinates are derived from OpenStreetMap administrative relations via the [Algeria69WilayaMap](https://github.com/chemsallioua/Algeria69WilayaMap) project, licensed under the **MIT License**. Boundaries © OpenStreetMap contributors under ODbL 1.0.
 
-See [NOTICE](NOTICE) and [LICENSE](LICENSE) for full details.
+See [NOTICE](https://github.com/test-bit-sys/algeria-geo/blob/main/NOTICE) and [LICENSE](https://github.com/test-bit-sys/algeria-geo/blob/main/LICENSE) for full details.
 
 ---
 
 ## Building from Source
 
 ```bash
-# 1. Validate canonical data integrity
-python scripts/build.py --check
+# 1. Validate canonical data integrity (strict)
+python scripts/build.py --check --strict
 
-# 2. Build distributions (JSON, CSV, SQL, package files)
+# 2. Build distributions (JSON, CSV, SQL, maps, package files)
 python scripts/build.py
 
-# 3. Re-import latest upstream data
+# 3. Regenerate Excel/CSV office exports
+python scripts/export_excel.py
+
+# 4. Re-import latest upstream data
 python scripts/import_source.py
 python scripts/build.py
 ```
@@ -385,17 +407,17 @@ python scripts/build.py
 
 ## Contributing
 
-Contributions are welcome! Please check [CONTRIBUTING.md](CONTRIBUTING.md) for data citation guidelines, local testing instructions, and pull request requirements.
+Contributions are welcome! Please check [CONTRIBUTING.md](https://github.com/test-bit-sys/algeria-geo/blob/main/CONTRIBUTING.md) for data citation guidelines, local testing instructions, and pull request requirements.
 
 ---
 
 ## License & Legal Notices
 
-- **Code & Libraries:** Licensed under the [MIT License](LICENSE). Copyright (c) 2026 test-bit-sys.
+- **Code & Libraries:** Licensed under the [MIT License](https://github.com/test-bit-sys/algeria-geo/blob/main/LICENSE). Copyright (c) 2026 test-bit-sys.
 - **Data Compilation & Postal Codes:** Derived from [GeoAlgeria](https://github.com/yasserstudio/geoalgeria) under the [MIT License](https://opensource.org/licenses/MIT). Copyright (c) 2025-2026 Yasser's studio (https://yasser.studio).
 - **OpenStreetMap Coordinates:** 323 commune center coordinates are derived from OpenStreetMap relations via GeoAlgeria and are made available under the [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/) (**© OpenStreetMap contributors**), and are not released under CC0.
 - **Administrative Nomenclature:** Official administrative divisions and names are transcribed from the Official Gazette of the Republic of Algeria.
 
-See the [NOTICE](NOTICE) file for complete third-party licenses and attribution terms.
+See the [NOTICE](https://github.com/test-bit-sys/algeria-geo/blob/main/NOTICE) file for complete third-party licenses and attribution terms.
 
 <p align="right"><a href="#top">Back to top ↑</a></p>

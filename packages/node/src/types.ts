@@ -38,6 +38,17 @@ export interface Commune {
   readonly wilaya_code_48: string;
 }
 
+export interface Coordinates {
+  readonly latitude: number;
+  readonly longitude: number;
+}
+
+export interface NearestCommune {
+  readonly commune: Commune;
+  readonly wilaya: Wilaya;
+  readonly distance_km: number;
+}
+
 export interface Match<T> {
   readonly item: T;
   readonly score: number;

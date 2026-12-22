@@ -45,11 +45,15 @@ export function normalize(input: string): string {
   return s;
 }
 
+const HAS_LETTER = /\p{L}/u;
+
 /** Consonant skeleton shared by Arabic and Latin spellings ("Ouargla" = "Warqla" = "ورقلة"). */
 export function phoneticKey(input: string): string {
   let s = input.toLowerCase();
-  for (const [digit, repl] of ARABIZI_MAP) {
-    s = s.split(digit).join(repl);
+  if (HAS_LETTER.test(s)) {
+    for (const [digit, repl] of ARABIZI_MAP) {
+      s = s.split(digit).join(repl);
+    }
   }
   let roman = "";
   for (const ch of normalize(s)) roman += AR_ROMAN[ch] ?? ch;

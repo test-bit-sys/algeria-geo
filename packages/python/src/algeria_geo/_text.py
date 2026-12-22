@@ -42,8 +42,9 @@ def normalize(text: str) -> str:
 def phonetic_key(text: str) -> str:
     """Consonant skeleton shared by Arabic and Latin spellings ('Ouargla' == 'Warqla' == 'ورقلة')."""
     s = text.lower()
-    for digit, repl in _ARABIZI:
-        s = s.replace(digit, repl)
+    if any(ch.isalpha() for ch in s):
+        for digit, repl in _ARABIZI:
+            s = s.replace(digit, repl)
     roman = "".join(_AR_ROMAN.get(c, c) for c in normalize(s)).replace(" ", "")
     for a, b in _DIGRAPHS:
         roman = roman.replace(a, b)

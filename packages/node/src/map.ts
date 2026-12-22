@@ -1,5 +1,9 @@
-import { WILAYA_SVG_PATHS } from "./map-data.js";
-import { getWilayas } from "./index.js";
+import {
+  WILAYA_SVG_PATHS,
+  WILAYA_SVG_PATHS_48_DELTA,
+  WILAYA_SVG_PATHS_58_DELTA,
+} from "./map-data.js";
+import { checkEra, getWilayas } from "./core.js";
 import type { Era } from "./types.js";
 
 export interface MapSvgOptions {
@@ -19,14 +23,36 @@ export interface MapSvgOptions {
 
 export { WILAYA_SVG_PATHS };
 
-/** Return the SVG path geometry (d attribute) for a given wilaya code (e.g. 16, "16"). */
-export function getWilayaSvgPath(code: string | number): string | null {
-  const s = String(code).trim();
-  const c = /^\d{1,2}$/.test(s) ? s.padStart(2, "0") : null;
-  return c ? (WILAYA_SVG_PATHS[c] ?? null) : null;
+function escapeXml(value: string | number): string {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
 }
 
-/** Generate a complete standalone SVG map string of Algeria. */
+function sanitizeCssClass(name: string): string {
+  const safe = name.trim().replace(/[^a-zA-Z0-9_-]/g, "");
+  return safe || "wilaya";
+}
+
+/** Return the SVG path geometry (`d` attribute) for a wilaya code in the given boundary era (48, 58, or 69). */
+export function getWilayaSvgPath(code: string | number, era: Era = 69): string | null {
+  checkEra(era);
+  const s = String(code).trim();
+  const c = /^\d{1,2}$/.test(s) ? s.padStart(2, "0") : null;
+  if (!c || Number(c) > era) return null;
+  if (era === 48) {
+    return WILAYA_SVG_PATHS_48_DELTA[c] ?? WILAYA_SVG_PATHS_58_DELTA[c] ?? WILAYA_SVG_PATHS[c] ?? null;
+  }
+  if (era === 58) {
+    return WILAYA_SVG_PATHS_58_DELTA[c] ?? WILAYA_SVG_PATHS[c] ?? null;
+  }
+  return WILAYA_SVG_PATHS[c] ?? null;
+}
+
+/** Generate a complete standalone SVG map string of Algeria with accurate boundaries for era 48, 58, or 69. */
 export function getMapSvg(options: MapSvgOptions = {}): string {
   const {
     era = 69,
@@ -37,23 +63,30 @@ export function getMapSvg(options: MapSvgOptions = {}): string {
     includeStyles = true,
   } = options;
 
+  checkEra(era);
   const wilayas = getWilayas(era);
+  const safeClass = sanitizeCssClass(className);
+  const safeAttrClass = escapeXml(safeClass);
+  const safeId = escapeXml(id);
+  const safeWidth = escapeXml(width);
+  const safeHeight = escapeXml(height);
+
   const styles = includeStyles
     ? "  <defs>\n" +
       "    <style>\n" +
-      `      .${className} { fill: #cbd5e1; stroke: #ffffff; stroke-width: 1.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; transition: fill 0.2s ease; }\n` +
-      `      .${className}:hover { fill: #10b981; cursor: pointer; }\n` +
+      `      .${safeClass} { fill: #cbd5e1; stroke: #ffffff; stroke-width: 1.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; transition: fill 0.2s ease; }\n` +
+      `      .${safeClass}:hover { fill: #10b981; cursor: pointer; }\n` +
       "    </style>\n" +
       "  </defs>\n"
     : "";
 
   const paths = wilayas
     .map((w) => {
-      const d = WILAYA_SVG_PATHS[w.code] ?? "";
-      const phone = w.phone_code ?? "";
+      const d = getWilayaSvgPath(w.code, era) ?? "";
+      const phone = escapeXml(w.phone_code ?? "");
       return (
-        `    <path id="wilaya-${w.code}" class="${className}" data-code="${w.code}" ` +
-        `data-name-ar="${w.name_ar}" data-name-fr="${w.name_fr}" data-name-en="${w.name_en}" ` +
+        `    <path id="wilaya-${w.code}" class="${safeAttrClass}" data-code="${w.code}" ` +
+        `data-name-ar="${escapeXml(w.name_ar)}" data-name-fr="${escapeXml(w.name_fr)}" data-name-en="${escapeXml(w.name_en)}" ` +
         `data-phone-code="${phone}" data-era="${w.era}" data-dairas="${w.dairas_count}" ` +
         `data-communes="${w.communes_count}" d="${d}" />`
       );
@@ -62,9 +95,9 @@ export function getMapSvg(options: MapSvgOptions = {}): string {
 
   return (
     `<?xml version="1.0" encoding="UTF-8"?>\n` +
-    `<svg id="${id}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10000 9999" ` +
-    `data-bbox="-8.6689,18.9681,11.9973,37.0883" width="${width}" height="${height}">\n` +
-    `  <!-- algeria-geo: 69 Wilayas SVG Map (Web Mercator projection). Boundaries © OpenStreetMap contributors under ODbL 1.0. -->\n` +
+    `<svg id="${safeId}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10000 9999" ` +
+    `data-bbox="-8.6689,18.9681,11.9973,37.0883" width="${safeWidth}" height="${safeHeight}">\n` +
+    `  <!-- algeria-geo: ${era} Wilayas SVG Map (Web Mercator projection). Boundaries © OpenStreetMap contributors under ODbL 1.0. -->\n` +
     styles +
     `  <g id="wilayas">\n` +
     paths +

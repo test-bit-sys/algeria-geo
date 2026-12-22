@@ -4,16 +4,21 @@ from __future__ import annotations
 
 import argparse
 import csv
+import html
 import json
 import re
 import sys
-from collections import Counter
+from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 LAT_RANGE = (18.9, 37.2)
 LON_RANGE = (-8.7, 12.0)
+# Wilaya 16 (Alger) operates under special administrative circumscriptions without dairas.
+WILAYAS_WITHOUT_DAIRAS = {"16"}
+REPO_RAW_BASE = "https://raw.githubusercontent.com/test-bit-sys/algeria-geo/main"
+REPO_BLOB_BASE = "https://github.com/test-bit-sys/algeria-geo/blob/main"
 
 Row = dict[str, Any]
 
@@ -137,7 +142,8 @@ def validate(wilayas: list[Row], dairas: list[Row], communes: list[Row],
         if per_daira[d] == 0:
             problems.append(f"daira {d}: has no communes")
     with_daira = {d.get("wilaya_code") for d in dairas}
-    empty = [w.get("code") for w in wilayas if w.get("code") not in with_daira]
+    empty = [w.get("code") for w in wilayas
+             if w.get("code") not in with_daira and w.get("code") not in WILAYAS_WITHOUT_DAIRAS]
     if empty:
         problems.append(f"{len(empty)} wilaya(s) without dairas: {', '.join(empty)}")
     if missing_post:
@@ -290,19 +296,287 @@ def build_sql(wil: list[Row], dai: list[Row], com: list[Row], mysql: bool) -> st
     return head + "\n".join(body) + "\n"
 
 
-# ---------------------------------------------------------------- package data
+# ---------------------------------------------------------------- maps & geometry
 
-def validate_maps(root: Path, wilayas: list[Row]) -> tuple[list[str], dict[str, str], str, str]:
+
+def _parse_svg_path(d: str) -> list[list[tuple[int, int]]]:
+    """Parse SVG path strings (M/L/l/z commands) into closed integer vertex rings."""
+    tokens = re.findall(r"[MLZmlz]|-?\d+", d)
+    rings: list[list[tuple[int, int]]] = []
+    ring: list[tuple[int, int]] = []
+    i = 0
+    cmd: str | None = None
+    x = y = sx = sy = 0
+    while i < len(tokens):
+        tok = tokens[i]
+        if tok.isalpha():
+            cmd = tok
+            i += 1
+            if cmd in ("z", "Z"):
+                if ring:
+                    if ring[-1] != ring[0]:
+                        ring.append(ring[0])
+                    rings.append(ring)
+                    ring = []
+                x, y = sx, sy
+            continue
+        if cmd == "M":
+            x, y = int(tokens[i]), int(tokens[i + 1])
+            i += 2
+            sx, sy = x, y
+            if ring:
+                rings.append(ring)
+            ring = [(x, y)]
+            cmd = "L"
+        elif cmd == "m":
+            x += int(tokens[i])
+            y += int(tokens[i + 1])
+            i += 2
+            sx, sy = x, y
+            if ring:
+                rings.append(ring)
+            ring = [(x, y)]
+            cmd = "l"
+        elif cmd == "L":
+            x, y = int(tokens[i]), int(tokens[i + 1])
+            i += 2
+            ring.append((x, y))
+        elif cmd == "l":
+            x += int(tokens[i])
+            y += int(tokens[i + 1])
+            i += 2
+            ring.append((x, y))
+        else:
+            raise ValueError(f"Unsupported SVG path command: {cmd!r}")
+    if ring:
+        rings.append(ring)
+    return rings
+
+
+def _signed_area(ring: list[tuple[int, int]]) -> float:
+    return sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in zip(ring, ring[1:])) / 2.0
+
+
+def _encode_svg_rings(rings: list[list[tuple[int, int]]]) -> str:
+    parts: list[str] = []
+    for ring in rings:
+        pts = ring[:-1] if len(ring) > 1 and ring[-1] == ring[0] else ring
+        if len(pts) < 3:
+            continue
+        x0, y0 = pts[0]
+        segs = [f"M{x0} {y0}l"]
+        px, py = x0, y0
+        first = True
+        for x, y in pts[1:]:
+            dx, dy = x - px, y - py
+            if dx == 0 and dy == 0:
+                continue
+            s_dx, s_dy = str(dx), str(dy)
+            if first:
+                segs.append(s_dx + (s_dy if dy < 0 else " " + s_dy))
+                first = False
+            else:
+                segs.append((s_dx if dx < 0 else " " + s_dx) + (s_dy if dy < 0 else " " + s_dy))
+            px, py = x, y
+        segs.append("z")
+        parts.append("".join(segs))
+    return "".join(parts)
+
+
+def merge_svg_paths(codes: list[str], map_paths: dict[str, str]) -> str:
+    """Exact topological union of adjacent wilaya SVG paths by cancelling shared opposite edges."""
+    edges: Counter[tuple[tuple[int, int], tuple[int, int]]] = Counter()
+    orig_area = 0.0
+    for code in codes:
+        for ring in _parse_svg_path(map_paths[code]):
+            orig_area += _signed_area(ring)
+            for u, v in zip(ring, ring[1:]):
+                if u == v:
+                    continue
+                if edges[(v, u)] > 0:
+                    edges[(v, u)] -= 1
+                    if edges[(v, u)] == 0:
+                        del edges[(v, u)]
+                else:
+                    edges[(u, v)] += 1
+    adj: dict[tuple[int, int], list[tuple[int, int]]] = defaultdict(list)
+    for (u, v), cnt in edges.items():
+        for _ in range(cnt):
+            adj[u].append(v)
+    rings: list[list[tuple[int, int]]] = []
+    while adj:
+        start = next(iter(adj))
+        ring = [start]
+        cur = start
+        while True:
+            nxt_list = adj.get(cur)
+            if not nxt_list:
+                raise ValueError(f"Open boundary chain while merging wilayas {codes} at {cur}")
+            nxt = nxt_list.pop()
+            if not nxt_list:
+                del adj[cur]
+            ring.append(nxt)
+            cur = nxt
+            if cur == start:
+                break
+        rings.append(ring)
+    merged_area = sum(_signed_area(r) for r in rings)
+    if abs(orig_area - merged_area) > 1e-6:
+        raise ValueError(f"Area mismatch merging wilayas {codes}: {orig_area} vs {merged_area}")
+    return _encode_svg_rings(rings)
+
+
+def compute_era_map_deltas(
+    communes: list[Row], map_paths: dict[str, str]
+) -> tuple[dict[str, str], dict[str, str]]:
+    """Return minimal delta path overrides for era=58 (vs 69) and era=48 (vs 58)."""
+    groups_58: dict[str, set[str]] = defaultdict(set)
+    groups_48: dict[str, set[str]] = defaultdict(set)
+    for c in communes:
+        groups_58[c["wilaya_code_58"]].add(c["wilaya_code"])
+        groups_48[c["wilaya_code_48"]].add(c["wilaya_code"])
+
+    delta_58: dict[str, str] = {}
+    for parent, members in sorted(groups_58.items()):
+        if len(members) > 1:
+            delta_58[parent] = merge_svg_paths(sorted(members), map_paths)
+
+    delta_48: dict[str, str] = {}
+    for parent, members in sorted(groups_48.items()):
+        if len(members) > 1 and members != groups_58.get(parent):
+            delta_48[parent] = merge_svg_paths(sorted(members), map_paths)
+
+    return delta_58, delta_48
+
+
+def _rdp_simplify(points: list[list[float]], eps: float) -> list[list[float]]:
+    if len(points) <= 4:
+        return points
+    # Iterative Ramer-Douglas-Peucker
+    keep = [False] * len(points)
+    keep[0] = keep[-1] = True
+    stack = [(0, len(points) - 1)]
+    eps_sq = eps * eps
+    while stack:
+        lo, hi = stack.pop()
+        if hi - lo <= 1:
+            continue
+        x1, y1 = points[lo][0], points[lo][1]
+        x2, y2 = points[hi][0], points[hi][1]
+        dx, dy = x2 - x1, y2 - y1
+        seg_len_sq = dx * dx + dy * dy
+        max_d_sq = -1.0
+        idx = -1
+        for i in range(lo + 1, hi):
+            px, py = points[i][0], points[i][1]
+            if seg_len_sq == 0.0:
+                d_sq = (px - x1) ** 2 + (py - y1) ** 2
+            else:
+                t = max(0.0, min(1.0, ((px - x1) * dx + (py - y1) * dy) / seg_len_sq))
+                proj_x = x1 + t * dx
+                proj_y = y1 + t * dy
+                d_sq = (px - proj_x) ** 2 + (py - proj_y) ** 2
+            if d_sq > max_d_sq:
+                max_d_sq = d_sq
+                idx = i
+        if max_d_sq > eps_sq and idx != -1:
+            keep[idx] = True
+            stack.append((lo, idx))
+            stack.append((idx, hi))
+    out = [[round(p[0], 4), round(p[1], 4)] for p, k in zip(points, keep) if k]
+    return out if len(out) >= 4 else [[round(p[0], 4), round(p[1], 4)] for p in points]
+
+
+def simplify_geojson(gj: dict[str, Any], tolerance: float = 0.015) -> dict[str, Any]:
+    """Produce a lightweight RFC 7946 GeoJSON suitable for fast web rendering."""
+    def simp_poly(poly: list[list[list[float]]]) -> list[list[list[float]]]:
+        return [_rdp_simplify(ring, tolerance) for ring in poly]
+
+    features = []
+    for feat in gj.get("features", []):
+        geom = feat["geometry"]
+        if geom["type"] == "Polygon":
+            new_coords = simp_poly(geom["coordinates"])
+        elif geom["type"] == "MultiPolygon":
+            new_coords = [simp_poly(p) for p in geom["coordinates"]]
+        else:
+            new_coords = geom["coordinates"]
+        features.append({
+            "type": "Feature",
+            "properties": feat["properties"],
+            "geometry": {"type": geom["type"], "coordinates": new_coords},
+        })
+    return {"type": "FeatureCollection", "features": features}
+
+
+def render_era_svg(
+    era: int, wilayas: list[Row], dairas: list[Row], communes: list[Row],
+    map_paths: dict[str, str], delta_58: dict[str, str], delta_48: dict[str, str]
+) -> str:
+    d_field = "wilaya_code" if era == 69 else f"wilaya_code_{era}"
+    dc = Counter(d[d_field] for d in dairas)
+    cc = Counter(c[d_field] for c in communes)
+    lines = []
+    for w in wilayas:
+        if int(w["code"]) > era:
+            continue
+        code = w["code"]
+        if era == 48:
+            d_attr = delta_48.get(code) or delta_58.get(code) or map_paths[code]
+        elif era == 58:
+            d_attr = delta_58.get(code) or map_paths[code]
+        else:
+            d_attr = map_paths[code]
+        phone = html.escape(w.get("phone_code") or "", quote=True)
+        lines.append(
+            f'    <path id="wilaya-{code}" class="wilaya" data-code="{code}" '
+            f'data-name-ar="{html.escape(w["name_ar"], quote=True)}" '
+            f'data-name-fr="{html.escape(w["name_fr"], quote=True)}" '
+            f'data-name-en="{html.escape(w["name_en"], quote=True)}" '
+            f'data-phone-code="{phone}" data-era="{w["era"]}" '
+            f'data-dairas="{dc[code]}" data-communes="{cc[code]}" d="{d_attr}" />'
+        )
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<svg id="algeria-map" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10000 9999" '
+        'data-bbox="-8.6689,18.9681,11.9973,37.0883" width="100%" height="100%">\n'
+        f'  <!-- algeria-geo: {era} Wilayas SVG Map (Web Mercator projection). Boundaries © OpenStreetMap contributors under ODbL 1.0. -->\n'
+        '  <defs>\n'
+        '    <style>\n'
+        '      .wilaya { fill: #cbd5e1; stroke: #ffffff; stroke-width: 1.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; transition: fill 0.2s ease; }\n'
+        '      .wilaya:hover { fill: #10b981; cursor: pointer; }\n'
+        '    </style>\n'
+        '  </defs>\n'
+        '  <g id="wilayas">\n'
+        + "\n".join(lines)
+        + '\n  </g>\n'
+        '</svg>\n'
+    )
+
+
+def rewrite_package_readme(text: str) -> str:
+    """Convert repo-relative asset and document links to absolute GitHub URLs for npm/PyPI."""
+    text = text.replace('src="assets/', f'src="{REPO_RAW_BASE}/assets/')
+    text = text.replace('href="./README.', f'href="{REPO_BLOB_BASE}/README.')
+    for rel in ("LICENSE", "NOTICE", "CONTRIBUTING.md"):
+        text = text.replace(f"]({rel})", f"]({REPO_BLOB_BASE}/{rel})")
+    text = text.replace("](data/", f"]({REPO_BLOB_BASE}/data/")
+    return text
+
+
+def validate_maps(
+    root: Path, wilayas: list[Row], communes: list[Row]
+) -> tuple[list[str], dict[str, str], dict[str, str], dict[str, str], str, dict[str, Any]]:
     errors: list[str] = []
     svg_path = root / "data" / "maps" / "algeria-69.svg"
     geojson_path = root / "data" / "maps" / "algeria-69.geojson"
 
     if not svg_path.exists():
         errors.append(f"missing {svg_path}")
-        return errors, {}, "", ""
+        return errors, {}, {}, {}, "", {}
     if not geojson_path.exists():
         errors.append(f"missing {geojson_path}")
-        return errors, {}, "", ""
+        return errors, {}, {}, {}, "", {}
 
     svg_text = svg_path.read_text(encoding="utf-8")
     geojson_text = geojson_path.read_text(encoding="utf-8")
@@ -315,8 +589,18 @@ def validate_maps(root: Path, wilayas: list[Row]) -> tuple[list[str], dict[str, 
     if missing_svg:
         errors.append(f"SVG map missing wilaya codes: {', '.join(missing_svg)}")
 
+    delta_58: dict[str, str] = {}
+    delta_48: dict[str, str] = {}
+    if not missing_svg:
+        try:
+            delta_58, delta_48 = compute_era_map_deltas(communes, map_paths)
+        except Exception as ex:
+            errors.append(f"Historical SVG merge failed: {ex}")
+
+    gj: dict[str, Any] = {}
     try:
         gj = json.loads(geojson_text)
+        gj.pop("crs", None)
         features = gj.get("features", [])
         gj_codes = {str(f.get("properties", {}).get("code", "")).zfill(2) for f in features}
         missing_gj = [c for c in expected if c not in gj_codes]
@@ -325,31 +609,48 @@ def validate_maps(root: Path, wilayas: list[Row]) -> tuple[list[str], dict[str, 
     except Exception as ex:
         errors.append(f"Invalid GeoJSON: {ex}")
 
-    return errors, map_paths, svg_text, geojson_text
+    return errors, map_paths, delta_58, delta_48, svg_text, gj
 
 
-def emit_maps(dist: Path, svg_content: str, geojson_content: str) -> None:
+def emit_maps(
+    dist: Path, wil: list[Row], dai: list[Row], com: list[Row],
+    map_paths: dict[str, str], delta_58: dict[str, str], delta_48: dict[str, str],
+    gj: dict[str, Any]
+) -> None:
     maps_dist = dist / "maps"
     maps_dist.mkdir(parents=True, exist_ok=True)
-    (maps_dist / "algeria-69.svg").write_text(svg_content, encoding="utf-8")
-    min_svg = re.sub(r">\s+<", "><", svg_content).strip()
-    (maps_dist / "algeria-69.min.svg").write_text(min_svg, encoding="utf-8")
-    (maps_dist / "algeria-69.geojson").write_text(geojson_content, encoding="utf-8")
+    for era in (69, 58, 48):
+        svg_str = render_era_svg(era, wil, dai, com, map_paths, delta_58, delta_48)
+        (maps_dist / f"algeria-{era}.svg").write_text(svg_str, encoding="utf-8")
+        min_svg = re.sub(r">\s+<", "><", svg_str).strip()
+        (maps_dist / f"algeria-{era}.min.svg").write_text(min_svg, encoding="utf-8")
+    write_json(maps_dist / "algeria-69.geojson", gj)
+    write_json(maps_dist / "algeria-69.simplified.geojson", simplify_geojson(gj))
 
 
-def emit_python(root: Path, wil: list[Row], dai: list[Row], com: list[Row], map_paths: dict[str, str]) -> None:
+def emit_python(
+    root: Path, wil: list[Row], dai: list[Row], com: list[Row],
+    map_paths: dict[str, str], delta_58: dict[str, str], delta_48: dict[str, str]
+) -> None:
     base = root / "packages" / "python" / "src" / "algeria_geo" / "data"
     write_json(base / "wilayas.json", wil)
     write_json(base / "dairas.json", dai)
     write_json(base / "communes.json", com)
     write_json(base / "map_paths.json", map_paths)
+    write_json(base / "map_paths_eras.json", {"58": delta_58, "48": delta_48})
     for doc in ("README.md", "NOTICE", "LICENSE"):
         src = root / doc
         if src.exists():
-            (root / "packages" / "python" / doc).write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
+            content = src.read_text(encoding="utf-8")
+            if doc == "README.md":
+                content = rewrite_package_readme(content)
+            (root / "packages" / "python" / doc).write_text(content, encoding="utf-8")
 
 
-def emit_node(root: Path, wil: list[Row], dai: list[Row], com: list[Row], map_paths: dict[str, str]) -> None:
+def emit_node(
+    root: Path, wil: list[Row], dai: list[Row], com: list[Row],
+    map_paths: dict[str, str], delta_58: dict[str, str], delta_48: dict[str, str]
+) -> None:
     def block(name: str, typ: str, rows: list[list[Any]]) -> str:
         lines = ",\n".join("  " + json.dumps(r, ensure_ascii=False, separators=(",", ":")) for r in rows)
         return f"export const {name}: readonly {typ}[] = [\n{lines}\n];\n" if rows \
@@ -369,15 +670,24 @@ def emit_node(root: Path, wil: list[Row], dai: list[Row], com: list[Row], map_pa
     (root / "packages" / "node" / "src").mkdir(parents=True, exist_ok=True)
     (root / "packages" / "node" / "src" / "data.ts").write_text(text, encoding="utf-8")
 
-    map_text = ("// AUTO-GENERATED by scripts/build.py. Do not edit.\n"
-                "export const WILAYA_SVG_PATHS: Readonly<Record<string, string>> = "
-                + json.dumps(map_paths, ensure_ascii=False, indent=2) + ";\n")
+    map_text = (
+        "// AUTO-GENERATED by scripts/build.py. Do not edit.\n"
+        "export const WILAYA_SVG_PATHS: Readonly<Record<string, string>> = "
+        + json.dumps(map_paths, ensure_ascii=False, separators=(",", ":")) + ";\n"
+        "export const WILAYA_SVG_PATHS_58_DELTA: Readonly<Record<string, string>> = "
+        + json.dumps(delta_58, ensure_ascii=False, separators=(",", ":")) + ";\n"
+        "export const WILAYA_SVG_PATHS_48_DELTA: Readonly<Record<string, string>> = "
+        + json.dumps(delta_48, ensure_ascii=False, separators=(",", ":")) + ";\n"
+    )
     (root / "packages" / "node" / "src" / "map-data.ts").write_text(map_text, encoding="utf-8")
 
     for doc in ("README.md", "NOTICE", "LICENSE"):
         src = root / doc
         if src.exists():
-            (root / "packages" / "node" / doc).write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
+            content = src.read_text(encoding="utf-8")
+            if doc == "README.md":
+                content = rewrite_package_readme(content)
+            (root / "packages" / "node" / doc).write_text(content, encoding="utf-8")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -395,7 +705,7 @@ def main(argv: list[str] | None = None) -> int:
     communes = load(root / "data" / "communes.json")
 
     errors, warnings = validate(wilayas, dairas, communes, args.strict)
-    map_errors, map_paths, svg_text, geojson_text = validate_maps(root, wilayas)
+    map_errors, map_paths, delta_58, delta_48, _, gj = validate_maps(root, wilayas, communes)
     errors.extend(map_errors)
 
     for w in warnings:
@@ -405,7 +715,10 @@ def main(argv: list[str] | None = None) -> int:
     if errors:
         print(f"validation failed: {len(errors)} error(s)", file=sys.stderr)
         return 1
-    print(f"validation ok: {len(wilayas)} wilayas, {len(dairas)} dairas, {len(communes)} communes, 69 map paths")
+    print(
+        f"validation ok: {len(wilayas)} wilayas, {len(dairas)} dairas, {len(communes)} communes, "
+        f"69 map paths (+{len(delta_58)} era-58, +{len(delta_48)} era-48 deltas)"
+    )
     if args.check:
         return 0
 
@@ -424,11 +737,11 @@ def main(argv: list[str] | None = None) -> int:
     dist.mkdir(parents=True, exist_ok=True)
     (dist / "algeria_geo.sql").write_text(build_sql(wil, dai, com, mysql=False), encoding="utf-8")
     (dist / "algeria_geo.mysql.sql").write_text(build_sql(wil, dai, com, mysql=True), encoding="utf-8")
-    emit_maps(dist, svg_text, geojson_text)
+    emit_maps(dist, wil, dai, com, map_paths, delta_58, delta_48, gj)
 
     if not args.no_packages:
-        emit_python(root, wil, dai, com, map_paths)
-        emit_node(root, wil, dai, com, map_paths)
+        emit_python(root, wil, dai, com, map_paths, delta_58, delta_48)
+        emit_node(root, wil, dai, com, map_paths, delta_58, delta_48)
     print(f"wrote distributions to {dist}")
     return 0
 

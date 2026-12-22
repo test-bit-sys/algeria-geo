@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>algeria-geo — Interactive 69 Wilayas Map & Explorer</title>
+  <meta name="description" content="Interactive explorer for Algeria's 69 wilayas, 538 dairas, and 1,541 communes with historical boundaries (48/58/69), cross-script Arabizi search, and spatial tools." />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-flag" aria-hidden="true">🇩🇿</span>
+        <div>
+          <div class="brand-title">algeria-geo <span class="version-pill">v1.2.0</span></div>
+          <div class="brand-sub" data-i18n="subtitle">69 Wilayas · 538 Daïras · 1,541 Communes · 0 Runtime Deps</div>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="seg" role="group" aria-label="Language">
+          <button class="seg-btn" data-lang="ar" type="button">العربية</button>
+          <button class="seg-btn" data-lang="fr" type="button">FR</button>
+          <button class="seg-btn active" data-lang="en" type="button">EN</button>
+        </div>
+        <button id="theme-toggle" class="icon-btn" type="button" title="Toggle theme" aria-label="Toggle theme">🌙</button>
+        <a class="gh-link" href="https://github.com/test-bit-sys/algeria-geo" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="toolbar card">
+      <div class="era-group">
+        <span class="label-sm" data-i18n="eraLabel">Administrative Era</span>
+        <div class="seg era-seg" role="group" aria-label="Administrative Era">
+          <button class="seg-btn active" data-era="69" type="button" data-i18n="era69">69 Wilayas (2026)</button>
+          <button class="seg-btn" data-era="58" type="button" data-i18n="era58">58 Wilayas (2019)</button>
+          <button class="seg-btn" data-era="48" type="button" data-i18n="era48">48 Wilayas (1984)</button>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-pill"><strong id="stat-wilayas">69</strong> <span data-i18n="wilayas">Wilayas</span></div>
+        <div class="stat-pill"><strong id="stat-dairas">538</strong> <span data-i18n="dairas">Daïras</span></div>
+        <div class="stat-pill"><strong id="stat-communes">1,541</strong> <span data-i18n="communes">Communes</span></div>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <section class="map-card card">
+        <div class="card-head">
+          <div>
+            <h1 class="card-title" data-i18n="mapTitle">Interactive Vector Map</h1>
+            <p class="card-hint" data-i18n="mapHint">Hover or click any wilaya. Switch eras above to see merged historical boundaries.</p>
+          </div>
+          <div class="map-actions">
+            <label class="toggle-wrap">
+              <input id="color-by-era" type="checkbox" checked />
+              <span data-i18n="colorByEra">Color by reform era</span>
+            </label>
+            <button id="download-svg" class="btn-secondary" type="button" data-i18n="downloadSvg">Download SVG</button>
+          </div>
+        </div>
+
+        <div class="map-stage" id="map-stage">
+          <div id="map-container" class="map-container" aria-live="polite"></div>
+          <div id="map-tooltip" class="map-tooltip hidden" role="tooltip"></div>
+        </div>
+
+        <div class="legend" id="map-legend">
+          <span class="legend-item"><i class="swatch sw-48"></i><span data-i18n="leg48">1984 (01–48)</span></span>
+          <span class="legend-item"><i class="swatch sw-58"></i><span data-i18n="leg58">2019 (49–58)</span></span>
+          <span class="legend-item"><i class="swatch sw-69"></i><span data-i18n="leg69">2026 (59–69)</span></span>
+          <span class="legend-item"><i class="swatch sw-sel"></i><span data-i18n="legSel">Selected</span></span>
+        </div>
+      </section>
+
+      <aside class="side-card card">
+        <div class="tabs" role="tablist">
+          <button class="tab-btn active" data-tab="search" role="tab" aria-selected="true" type="button" data-i18n="tabSearch">Search</button>
+          <button class="tab-btn" data-tab="inspector" role="tab" aria-selected="false" type="button" data-i18n="tabInspector">Wilaya Inspector</button>
+          <button class="tab-btn" data-tab="tools" role="tab" aria-selected="false" type="button" data-i18n="tabTools">Spatial &amp; Tools</button>
+        </div>
+
+        <!-- TAB 1: SEARCH -->
+        <div class="tab-panel active" id="panel-search">
+          <div class="search-box">
+            <input id="search-input" type="search" autocomplete="off" data-i18n-placeholder="searchPlaceholder" placeholder="Try: war9la, 9sentina, Algiers, تمنراست, 16000..." />
+          </div>
+          <div class="chips" id="search-chips">
+            <button class="chip" type="button" data-q="war9la">war9la</button>
+            <button class="chip" type="button" data-q="9sentina">9sentina</button>
+            <button class="chip" type="button" data-q="3in defla">3in defla</button>
+            <button class="chip" type="button" data-q="Algiers">Algiers</button>
+            <button class="chip" type="button" data-q="تمنراست">تمنراست</button>
+            <button class="chip" type="button" data-q="إليزي">إليزي</button>
+            <button class="chip" type="button" data-q="عين صالح">عين صالح</button>
+            <button class="chip" type="button" data-q="16000">16000</button>
+            <button class="chip" type="button" data-q="0319">0319</button>
+          </div>
+          <div id="search-results" class="results-list"></div>
+        </div>
+
+        <!-- TAB 2: WILAYA INSPECTOR -->
+        <div class="tab-panel" id="panel-inspector">
+          <div id="inspector-header" class="inspector-header"></div>
+          <div class="inspector-filter">
+            <input id="commune-filter" type="search" autocomplete="off" data-i18n-placeholder="filterCommunes" placeholder="Filter communes in this wilaya..." />
+            <button id="copy-json" class="btn-secondary" type="button" data-i18n="copyJson">Copy JSON</button>
+          </div>
+          <div id="commune-list" class="commune-list"></div>
+        </div>
+
+        <!-- TAB 3: SPATIAL & CASCADING TOOLS -->
+        <div class="tab-panel" id="panel-tools">
+          <div class="tool-block">
+            <h2 class="tool-title" data-i18n="cascadeTitle">Cascading Dropdowns</h2>
+            <div class="form-grid">
+              <label>
+                <span data-i18n="wilaya">Wilaya</span>
+                <select id="dd-wilaya"></select>
+              </label>
+              <label>
+                <span data-i18n="daira">Daïra</span>
+                <select id="dd-daira"></select>
+              </label>
+              <label>
+                <span data-i18n="commune">Commune</span>
+                <select id="dd-commune"></select>
+              </label>
+            </div>
+            <div id="dd-summary" class="code-box"></div>
+          </div>
+
+          <div class="tool-block">
+            <h2 class="tool-title" data-i18n="distTitle">Distance Calculator (Haversine)</h2>
+            <div class="form-row">
+              <input id="dist-a" type="text" value="1601" placeholder="ONS code (e.g. 1601)" />
+              <span class="arrow">↔</span>
+              <input id="dist-b" type="text" value="3101" placeholder="ONS code (e.g. 3101)" />
+              <button id="dist-calc" class="btn-primary" type="button" data-i18n="calculate">Calc</button>
+            </div>
+            <div class="chips">
+              <button class="chip dist-preset" type="button" data-a="1601" data-b="3101" data-i18n="presetAlgOran">Alger ↔ Oran</button>
+              <button class="chip dist-preset" type="button" data-a="1601" data-b="1101" data-i18n="presetAlgTam">Alger ↔ Tamanghasset</button>
+              <button class="chip dist-preset" type="button" data-a="0319" data-b="0301" data-i18n="presetAflLag">Aflou ↔ Laghouat</button>
+            </div>
+            <div id="dist-result" class="code-box"></div>
+          </div>
+
+          <div class="tool-block">
+            <h2 class="tool-title" data-i18n="nearestTitle">Nearest Commune (GPS)</h2>
+            <div class="form-row">
+              <input id="geo-lat" type="number" step="0.0001" value="34.1128" placeholder="Latitude" />
+              <input id="geo-lon" type="number" step="0.0001" value="2.1022" placeholder="Longitude" />
+              <button id="geo-find" class="btn-primary" type="button" data-i18n="find">Find</button>
+            </div>
+            <div class="chips">
+              <button class="chip geo-preset" type="button" data-lat="36.7753" data-lon="3.0602" data-i18n="presetAlgiers">Algiers</button>
+              <button class="chip geo-preset" type="button" data-lat="34.1128" data-lon="2.1022" data-i18n="presetAflou">Aflou (59 / 03)</button>
+              <button class="chip geo-preset" type="button" data-lat="31.6804" data-lon="6.0729" data-i18n="presetHassi">Hassi Messaoud</button>
+            </div>
+            <div id="geo-result" class="code-box"></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <section class="install-grid">
+      <div class="card install-card">
+        <h3>TypeScript / JavaScript</h3>
+        <code>npm install algeria-geo</code>
+      </div>
+      <div class="card install-card">
+        <h3>Python</h3>
+        <code>pip install algeria-geo</code>
+      </div>
+      <div class="card install-card">
+        <h3 data-i18n="downloadsTitle">Excel, CSV, SQL &amp; Maps</h3>
+        <div class="dl-links">
+          <a href="https://github.com/test-bit-sys/algeria-geo/raw/main/exports/algeria_communes_69_simple.xlsx" target="_blank" rel="noopener">Excel Simple</a>
+          <a href="https://github.com/test-bit-sys/algeria-geo/raw/main/exports/algeria_geo_69_wilayas.xlsx" target="_blank" rel="noopener">Excel 4-Sheet</a>
+          <a href="https://github.com/test-bit-sys/algeria-geo/releases/latest" target="_blank" rel="noopener">SQL / JSON / GeoJSON</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer container">
+    <p>
+      <strong>algeria-geo</strong> · MIT License · Boundaries &amp; OSM-derived coordinates ©
+      <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL 1.0).
+    </p>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

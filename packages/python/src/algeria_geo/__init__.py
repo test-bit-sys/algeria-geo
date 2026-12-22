@@ -1,20 +1,22 @@
 """algeria-geo: Algerian administrative divisions (69 wilayas), dairas and communes."""
 from __future__ import annotations
 
-from typing import Dict, List, Optional, Union
+from typing import TYPE_CHECKING, Any, Dict, List, Optional, Union
 
-from .index import GeoIndex, default_index
+from .index import CoordInput, GeoIndex, default_index
 from .map import get_map_svg, get_wilaya_svg_path, load_svg_paths
-from .models import Commune, Daira, Match, SearchResult, Wilaya
+from .models import Commune, Daira, Match, NearestCommune, SearchResult, Wilaya
 
-WILAYA_SVG_PATHS: Dict[str, str] = load_svg_paths()
+if TYPE_CHECKING:
+    WILAYA_SVG_PATHS: Dict[str, str]
 
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 __all__ = [
     "Commune",
     "Daira",
     "GeoIndex",
     "Match",
+    "NearestCommune",
     "SearchResult",
     "WILAYA_SVG_PATHS",
     "Wilaya",
@@ -24,9 +26,12 @@ __all__ = [
     "get_commune",
     "get_communes",
     "get_communes_by_daira",
+    "get_communes_by_postal_code",
     "get_daira",
     "get_dairas",
+    "get_distance_km",
     "get_map_svg",
+    "get_nearest_commune",
     "get_postal_code",
     "get_wilaya",
     "get_wilaya_by_commune",
@@ -35,24 +40,32 @@ __all__ = [
     "get_wilayas_by_phone_code",
     "get_wilayas",
     "search",
+    "to_commune_dropdown_options",
+    "to_daira_dropdown_options",
     "to_dropdown_options",
 ]
 
 Identifier = Union[str, int]
 
 
+def __getattr__(name: str) -> Any:
+    if name == "WILAYA_SVG_PATHS":
+        return load_svg_paths()
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
 def get_wilaya(identifier: Identifier, era: int = 69) -> Optional[Wilaya]:
-    """Look up a wilaya by code (16, '16'), or by exact/transliterated name in Arabic/French/English."""
+    """Look up a wilaya by code (16, '16'), or by exact/transliterated name or alias in Arabic/French/English."""
     return default_index().get_wilaya(identifier, era)
 
 
 def get_wilayas(era: int = 69) -> List[Wilaya]:
-    """List all wilayas defined in a given boundary era (48, 58, or 69)."""
+    """List all wilayas defined in a given boundary era (48, 58, or 69) with era-accurate counts."""
     return default_index().get_wilayas(era)
 
 
 def get_daira(code: Identifier) -> Optional[Daira]:
-    """Look up a daira by its 4-digit code (e.g. '1601', 1601)."""
+    """Look up a daira by its 4-digit code (e.g. '0301', 301)."""
     return default_index().get_daira(code)
 
 
@@ -86,6 +99,11 @@ def get_communes_by_daira(daira_code: Identifier) -> List[Commune]:
     return default_index().get_communes_by_daira(daira_code)
 
 
+def get_communes_by_postal_code(post_code: Identifier) -> List[Commune]:
+    """Reverse lookup: list all communes matching a 5-digit postal code (e.g. '16000')."""
+    return default_index().get_communes_by_postal_code(post_code)
+
+
 def get_wilayas_by_phone_code(phone_code: Union[str, int]) -> List[Wilaya]:
     """Look up all wilayas sharing a telephone area code (e.g. '025' or '25')."""
     return default_index().get_wilayas_by_phone_code(phone_code)
@@ -102,15 +120,41 @@ def get_wilaya_by_commune(commune_code: Identifier, era: int = 69) -> Optional[W
 
 
 def search(query: str, lang: str = "any", limit: int = 20) -> SearchResult:
-    """Fuzzy search across wilayas, dairas and communes."""
+    """Fuzzy search across wilayas, dairas and communes (supports Arabic, French, English, Arabizi, and numeric codes)."""
     return default_index().search(query, lang, limit)
 
 
-def get_postal_code(commune_name: str, wilaya_code: Optional[Identifier] = None) -> Optional[str]:
-    """Look up a postal code for a commune (optional wilaya constraint)."""
-    return default_index().get_postal_code(commune_name, wilaya_code)
+def get_postal_code(
+    commune_name: str, wilaya_code: Optional[Identifier] = None, era: int = 69
+) -> Optional[str]:
+    """Look up a postal code for a commune (optional wilaya constraint and era)."""
+    return default_index().get_postal_code(commune_name, wilaya_code, era)
+
+
+def get_distance_km(origin: CoordInput, destination: CoordInput) -> Optional[float]:
+    """Calculate great-circle Haversine distance in kilometers between two communes or (lat, lon) pairs."""
+    return default_index().get_distance_km(origin, destination)
+
+
+def get_nearest_commune(latitude: float, longitude: float, era: int = 69) -> Optional[NearestCommune]:
+    """Find the nearest Algerian commune to the given WGS84 latitude and longitude."""
+    return default_index().get_nearest_commune(latitude, longitude, era)
 
 
 def to_dropdown_options(lang: str = "ar", era: int = 69) -> List[Dict[str, str]]:
     """Format wilayas for select dropdowns: [{'value': '01', 'label': 'Adrar'}, ...]."""
     return default_index().to_dropdown_options(lang, era)
+
+
+def to_daira_dropdown_options(
+    wilaya_code: Identifier, lang: str = "ar", era: int = 69
+) -> List[Dict[str, str]]:
+    """Format dairas of a wilaya for select dropdowns."""
+    return default_index().to_daira_dropdown_options(wilaya_code, lang, era)
+
+
+def to_commune_dropdown_options(
+    wilaya_code: Identifier, lang: str = "ar", era: int = 69
+) -> List[Dict[str, str]]:
+    """Format communes of a wilaya for select dropdowns."""
+    return default_index().to_commune_dropdown_options(wilaya_code, lang, era)

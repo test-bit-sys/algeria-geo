@@ -28,6 +28,7 @@
   [![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)](https://pypi.org/project/algeria-geo/)
   [![TypeScript](https://img.shields.io/badge/typescript-ready-3178C6?logo=typescript&logoColor=white)](https://www.npmjs.com/package/algeria-geo/)
   [![Runtime Dependencies](https://img.shields.io/badge/runtime%20deps-0-brightgreen.svg)](#المميزات-الرئيسية)
+  [![المعاينة التفاعلية](https://img.shields.io/badge/معاينة_مباشرة-خريطة_تفاعلية-10B981?logo=githubpages&logoColor=white)](https://test-bit-sys.github.io/algeria-geo/)
 
   <br/>
 
@@ -53,10 +54,10 @@
 - [خريطة SVG تفاعلية و GeoJSON](#خريطة-svg-تفاعلية-و-geojson)
 - [الحقب الإدارية التاريخية (48، 58، 69)](#الحقب-الإدارية-التاريخية-48-58-69)
 - [توزيعات البيانات الجاهزة (SQL, CSV, JSON)](#توزيعات-البيانات-الجاهزة)
-- [مصدر البيانات والتراخيص](#مصدر-البيانات-والتراخيص)
+- [مصادر البيانات وحقوق الاستخدام](#مصادر-البيانات-وحقوق-الاستخدام)
 - [البناء من المصدر](#البناء-من-المصدر)
-- [المساهمة في المشروع](#المساهمة)
-- [الترخيص](#الترخيص)
+- [المساهمة](#المساهمة)
+- [الترخيص وحقوق المصادر](#الترخيص-وحقوق-المصادر)
 
 ---
 
@@ -77,11 +78,11 @@
 | المستوى الإداري | العدد | المعرفات | اللغات المتوفرة |
 |---|:---:|---|---|
 | **الولايات** | **69** | `01` – `69` (رمز ONS المكون من خانتين) | العربية، الفرنسية، والنقل اللاتيني ASCII |
-| **الدوائر** | **538** | `0101` – `6912` (رمز من 4 خانات) | العربية، الفرنسية، والنقل اللاتيني ASCII |
-| **البلديات** | **1,541** | `0101` – `6912` (رمز ONS الرباعي) | العربية، الفرنسية، والنقل اللاتيني ASCII |
+| **الدوائر** | **538** | `0101` – `5801` (رمز ONS رباعي) | العربية، الفرنسية، والنقل اللاتيني ASCII |
+| **البلديات** | **1,541** | `0101` – `5803` (رمز ONS رباعي) | العربية، الفرنسية، والنقل اللاتيني ASCII |
 
 > [!NOTE]
-> الأسماء متوفرة باللغتين العربية (`name_ar`) والفرنسية (`name_fr`). يمثل الحقل `name_en` صيغة بحروف ASCII لاتينية مشتقة من التهجئة الرسمية لتسهيل البحث. الرموز البريدية الرسمية (`post_code`) المكونة من 5 أرقام والإحداثيات الجغرافية (`latitude` و `longitude`) متوفرة ومحققة لكافة البلديات الـ 1,541، مع توفير مؤشرات الهاتف الثابت (`phone_code`) لكافة الولايات الـ 69.
+> تحتفظ ولايات التقسيم الجديد (59–69) برموز ONS الرباعية الأصلية للدوائر والبلديات التابعة لها. الأسماء متوفرة باللغتين العربية (`name_ar`) والفرنسية (`name_fr`). يمثل الحقل `name_en` صيغة بحروف ASCII لاتينية مشتقة من التهجئة الرسمية لتسهيل البحث. الرموز البريدية الرسمية (`post_code`) المكونة من 5 أرقام والإحداثيات الجغرافية (`latitude` و `longitude`) متوفرة ومحققة لكافة البلديات الـ 1,541، مع توفير مؤشرات الهاتف الثابت (`phone_code`) لكافة الولايات الـ 69.
 
 ---
 
@@ -165,10 +166,10 @@ console.log(getWilayaByCommune("0319", 58)?.name_ar); // "الأغواط" (في 
 // 4. الاستعلام بواسطة رمز الهاتف الثابت
 console.log(getWilayaByPhoneCode("021")?.name_ar); // "الجزائر"
 
-// 5. البحث التقريبي الذكي عابر اللغات
+// 5. البحث التقريبي الذكي عابر اللغات والعربيزي والرموز
 const results = search("Warqla", { limit: 5 });
 console.log(results.wilayas[0]?.item.name_ar); // "ورقلة"
-console.log(results.wilayas[0]?.score); // 0.85
+console.log(results.wilayas[0]?.score); // 0.8229
 
 // 6. تجهيز خيارات قوائم الاختيار في واجهات الويب (Dropdown Select)
 const options = toDropdownOptions("ar");
@@ -229,14 +230,20 @@ dropdown = geo.to_dropdown_options(lang="ar")
 | `get_communes(wilaya_code, era=69)`| `getCommunes(wilayaCode, era = 69)`| جلب جميع بلديات ولاية محددة |
 | `get_all_communes(era=69)` | `getAllCommunes(era = 69)` | عرض جميع بلديات القطر الجزائري في حقبة معينة |
 | `get_communes_by_daira(daira_code)`| `getCommunesByDaira(dairaCode)` | جلب البلديات التابعة لدائرة معينة |
+| `get_communes_by_postal_code(post)`| `getCommunesByPostalCode(post)` | بحث عكسي: جلب جميع البلديات المطابقة لرمز بريدي خماسي |
 | `get_wilaya_by_commune(code, era=69)`| `getWilayaByCommune(code, era = 69)`| معرفة الولاية التي تنتمي إليها بلدية معينة |
-| `get_wilaya_by_phone_code(phone)` | `getWilayaByPhoneCode(phone)` | جلب الولاية انطلاقاً من رمز الهاتف الثابت (مثل `"021"`) |
-| `search(query, lang, limit)` | `search(query, langOrOptions, limit)` | بحث تقريبي ذكي عابر للغات في الولايات والدوائر والبلديات |
-| `get_postal_code(name, wilaya)` | `getPostalCode(name, wilaya)` | جلب الرمز البريدي عند توفر بياناته |
-| `to_dropdown_options(lang, era)` | `toDropdownOptions(lang, era)` | تجهيز مصفوفة خيارات لقوائم الاختيار في واجهات الويب |
-| `get_map_svg(era=69, ...)` | `getMapSvg(options?)` | توليد نص خريطة SVG متكاملة للجزائر |
-| `get_wilaya_svg_path(code)` | `getWilayaSvgPath(code)` | جلب مسار الرسم المتجه (`d`) لولاية معينة |
-| `WILAYA_SVG_PATHS` | `WILAYA_SVG_PATHS` | قاموس/كائن يربط رمز كل ولاية بمسار الـ SVG الخاص بها |
+| `get_wilaya_by_phone_code(phone)` | `getWilayaByPhoneCode(phone)` | جلب الولاية الأساسية انطلاقاً من رمز الهاتف الثابت (مثل `"021"`) |
+| `get_wilayas_by_phone_code(phone)` | `getWilayasByPhoneCode(phone)` | جلب جميع الولايات المشتركة في رمز هاتف ثابت واحد (مثل `"025"` أو `"029"`) |
+| `search(query, lang, limit)` | `search(query, langOrOptions, limit)` | بحث ذكي بالعربية والفرنسية والإنجليزية والعربيزي والرموز الرقمية |
+| `get_postal_code(name, wilaya, era)` | `getPostalCode(name, wilaya, era)` | جلب الرمز البريدي لبلدية (مع إمكانية تقييد الولاية والحقبة) |
+| `get_distance_km(origin, dest)` | `getDistanceKm(origin, dest)` | حساب المسافة الجغرافية بالكيلومتر (Haversine) بين بلديتين أو إحداثيتين |
+| `get_nearest_commune(lat, lon, era)` | `getNearestCommune(lat, lon, era)` | إيجاد أقرب بلدية وولايتها لإحداثيات GPS معينة |
+| `to_dropdown_options(lang, era)` | `toDropdownOptions(lang, era)` | تجهيز مصفوفة خيارات الولايات لقوائم الاختيار |
+| `to_daira_dropdown_options(w, lang, era)` | `toDairaDropdownOptions(w, lang, era)` | تجهيز مصفوفة خيارات دوائر ولاية محددة |
+| `to_commune_dropdown_options(w, lang, era)` | `toCommuneDropdownOptions(w, lang, era)` | تجهيز مصفوفة خيارات بلديات ولاية محددة |
+| `get_map_svg(era=69, ...)` | `getMapSvg(options?)` | توليد خريطة SVG متكاملة بحدود دقيقة مدمجة لحقبة 48 أو 58 أو 69 |
+| `get_wilaya_svg_path(code, era=69)` | `getWilayaSvgPath(code, era = 69)` | جلب مسار الرسم المتجه (`d`) لولاية معينة في حقبة محددة |
+| `WILAYA_SVG_PATHS` | `WILAYA_SVG_PATHS` | قاموس/كائن يربط رمز كل ولاية (تقسيم 69) بمسار الـ SVG الخاص بها |
 
 ---
 
@@ -244,11 +251,14 @@ dropdown = geo.to_dropdown_options(lang="ar")
 
 تتضمن `algeria-geo` خريطة متجهة دقيقة (بمسقط Web Mercator) تغطي جميع **الولايات الـ 69** بحدود دقيقة وخصائص دلالية غنية لكل مسار (`id="wilaya-XX"` و `data-code="XX"` و `data-name-ar` و `data-name-fr` و `data-phone-code` و `data-communes` إلخ).
 
-### الملفات الجاهزة في مجلد [`dist/maps/`](dist/maps/):
+### الملفات المصدرية والتوزيعات المتجهة:
 
-- [`dist/maps/algeria-69.svg`](dist/maps/algeria-69.svg): خريطة SVG تفاعلية مع أنماط CSS مدمجة لتأثير التمرير (Hover).
-- [`dist/maps/algeria-69.min.svg`](dist/maps/algeria-69.min.svg): نسخة مصغرة ومضغوطة من الخريطة للمواقع والإنتاج السريع.
-- [`dist/maps/algeria-69.geojson`](dist/maps/algeria-69.geojson): مضلعات جغرافية متوافقة مع Leaflet وMapbox وD3 وQGIS.
+توجد الخرائط المصدرية في [`data/maps/`](data/maps/)، كما تُنشر النسخ المبنية والمصغرة والمبسّطة في [صفحة الإصدارات (GitHub Releases)](https://github.com/test-bit-sys/algeria-geo/releases/latest) أو تُولّد محلياً في `dist/maps/` عبر `python scripts/build.py`:
+
+- [`data/maps/algeria-69.svg`](data/maps/algeria-69.svg): خريطة SVG تفاعلية للولايات الـ 69 مع أنماط CSS مدمجة لتأثير التمرير (Hover).
+- [`data/maps/algeria-69.geojson`](data/maps/algeria-69.geojson): مضلعات WGS84 (متوافقة مع معيار RFC 7946) لمكتبات Leaflet وMapbox وD3 وQGIS.
+- `dist/maps/algeria-{69,58,48}.svg` و `*.min.svg`: خرائط SVG مدمجة الحدود بدقة لكل حقبة تاريخية (48، 58، 69).
+- `dist/maps/algeria-69.simplified.geojson`: نسخة GeoJSON مبسّطة وخفيفة لتحميل سريع في الويب.
 
 ### الاستخدام في TypeScript / JavaScript
 
@@ -328,20 +338,19 @@ communes_69 = geo.get_communes("59", era=69)
 
 ## توزيعات البيانات الجاهزة
 
-تتوفر جميع ملفات التوزيع في مجلد [`dist/`](dist/):
+تتوفر ملفات التوزيع الجاهزة في [صفحة الإصدارات (GitHub Releases)](https://github.com/test-bit-sys/algeria-geo/releases/latest)، كما يمكن توليدها محلياً في مجلد `dist/` في أي وقت بتشغيل `python scripts/build.py`:
 
 | الملف | الصيغة | الوصف |
 |---|:---:|---|
-| [`dist/wilayas.min.json`](dist/wilayas.min.json) | JSON | مصفوفة مصغرة للولايات الـ 69 مع عدد الدوائر والبلديات |
-| [`dist/dairas.min.json`](dist/dairas.min.json) | JSON | مصفوفة مصغرة للدوائر الـ 538 مع الرموز التاريخية |
-| [`dist/communes.min.json`](dist/communes.min.json) | JSON | مصفوفة مصغرة للبلديات الـ 1,541 مع شجرة النسب الإداري |
-| [`dist/tree.min.json`](dist/tree.min.json) | JSON | شجرة هرمية متداخلة: ولايات ➔ دوائر ➔ بلديات |
-| [`dist/csv/*.csv`](dist/csv/) | CSV | ملفات CSV مهيأة بترميز UTF-8 مع BOM لبرنامج Excel |
-| [`dist/algeria_geo.sql`](dist/algeria_geo.sql) | SQL | سكربت DDL وINSERT جاهز لقواعد بيانات PostgreSQL وSQLite |
-| [`dist/algeria_geo.mysql.sql`](dist/algeria_geo.mysql.sql) | SQL | سكربت مخصص لقواعد بيانات MySQL 8 وMariaDB (`utf8mb4`) |
-| [`dist/maps/algeria-69.svg`](dist/maps/algeria-69.svg) | SVG | خريطة متجهة نقية للولايات الـ 69 مع خصائص دلالية تفاعلية |
-| [`dist/maps/algeria-69.min.svg`](dist/maps/algeria-69.min.svg) | SVG | نسخة مصغرة ومضغوطة من الخريطة للمواقع والإنتاج السريع |
-| [`dist/maps/algeria-69.geojson`](dist/maps/algeria-69.geojson) | GeoJSON | مضلعات جغرافية متوافقة مع Leaflet وMapbox وD3 وQGIS |
+| `dist/wilayas.min.json` | JSON | مصفوفة مصغرة للولايات الـ 69 مع عدد الدوائر والبلديات |
+| `dist/dairas.min.json` | JSON | مصفوفة مصغرة للدوائر الـ 538 مع الرموز التاريخية |
+| `dist/communes.min.json` | JSON | مصفوفة مصغرة للبلديات الـ 1,541 مع شجرة النسب الإداري |
+| `dist/tree.min.json` | JSON | شجرة هرمية متداخلة: ولايات ➔ دوائر ➔ بلديات |
+| `dist/csv/*.csv` | CSV | ملفات CSV مهيأة بترميز UTF-8 مع BOM لبرنامج Excel |
+| `dist/algeria_geo.sql` | SQL | سكربت DDL وINSERT جاهز لقواعد بيانات PostgreSQL وSQLite |
+| `dist/algeria_geo.mysql.sql` | SQL | سكربت مخصص لقواعد بيانات MySQL 8 وMariaDB (`utf8mb4`) |
+| `dist/maps/algeria-{69,58,48}.svg` | SVG | خرائط متجهة دقيقة لكل حقبة مع خصائص دلالية (مع نسخ `.min.svg`) |
+| `dist/maps/algeria-69.geojson` | GeoJSON | مضلعات WGS84 كاملة الدقة (بالإضافة إلى `algeria-69.simplified.geojson` للويب) |
 
 ---
 
@@ -369,13 +378,16 @@ communes_69 = geo.get_communes("59", era=69)
 ## البناء من المصدر
 
 ```bash
-# 1. التحقق من سلامة البيانات
-python scripts/build.py --check
+# 1. التحقق الصارم من سلامة البيانات
+python scripts/build.py --check --strict
 
-# 2. بناء التوزيعات وحزم الكود
+# 2. بناء التوزيعات وحزم الكود والخرائط
 python scripts/build.py
 
-# 3. إعادة استيراد أحدث بيانات من المصدر
+# 3. توليد ملفات Excel و CSV المكتبية
+python scripts/export_excel.py
+
+# 4. إعادة استيراد أحدث بيانات من المصدر
 python scripts/import_source.py
 python scripts/build.py
 ```

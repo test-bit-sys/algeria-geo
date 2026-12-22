@@ -31,7 +31,9 @@ jobs:
           cd packages/node
           npm ci
           npm run build
+          npm run typecheck
           npm test
+          npm run size
 
       - name: Publish to npm
         run: |
@@ -67,3 +69,42 @@ jobs:
         run: |
           cd packages/python
           twine upload dist/*
+
+  attach-release-assets:
+    name: Attach Built Distributions to GitHub Release
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build Distributions
+        run: |
+          python scripts/build.py
+          cd dist && zip -r ../algeria-geo-dist.zip .
+
+      - name: Upload Assets to Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload "${{ github.event.release.tag_name }}" \
+            algeria-geo-dist.zip \
+            dist/algeria_geo.sql \
+            dist/algeria_geo.mysql.sql \
+            dist/wilayas.min.json \
+            dist/dairas.min.json \
+            dist/communes.min.json \
+            dist/tree.min.json \
+            dist/maps/algeria-69.svg \
+            dist/maps/algeria-69.min.svg \
+            dist/maps/algeria-58.svg \
+            dist/maps/algeria-48.svg \
+            dist/maps/algeria-69.geojson \
+            dist/maps/algeria-69.simplified.geojson \
+            --clobber

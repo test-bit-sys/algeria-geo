@@ -99,6 +99,20 @@ class Commune(_Named):
         }
 
 
+@dataclass(frozen=True, slots=True)
+class NearestCommune:
+    commune: Commune
+    wilaya: Wilaya
+    distance_km: float
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "commune": self.commune.to_dict(),
+            "wilaya": self.wilaya.to_dict(),
+            "distance_km": self.distance_km,
+        }
+
+
 @dataclass(frozen=True)
 class Match(Generic[T]):
     item: T

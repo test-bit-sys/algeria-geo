@@ -1,363 +1,259 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-theme="dark">
+<html lang="en" dir="ltr" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>algeria-geo — Interactive 69 Wilayas Atlas &amp; Geospatial Playground</title>
-  <meta name="description" content="Modern interactive vector atlas for Algeria's 69 wilayas, 538 dairas, and 1,541 communes with historical boundaries (48/58/69), pan/zoom, heatmaps, Arabizi search, and spatial tools." />
+  <title>algeria-geo — Algeria Administrative Atlas</title>
+  <meta name="description" content="Precision interactive vector atlas of Algeria's 69 wilayas, 538 dairas, and 1,541 communes with historical boundaries (1984, 2019, 2026)." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <div class="ambient-bg" aria-hidden="true">
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
-  </div>
+  <div class="app" id="app">
+    <!-- FULL-VIEWPORT VECTOR MAP CANVAS -->
+    <main class="canvas-stage" id="map-stage" aria-label="Interactive Map of Algeria">
+      <svg id="atlas-svg" class="atlas-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10000 9999" preserveAspectRatio="xMidYMid meet">
+        <g id="map-paths" class="map-paths"></g>
+        <g id="map-labels" class="map-labels"></g>
+        <g id="map-overlays" class="map-overlays"></g>
+      </svg>
 
-  <header class="topbar">
-    <div class="container topbar-inner">
-      <div class="brand">
-        <div class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 28 28" width="24" height="24" fill="none">
-            <rect width="14" height="28" rx="4" fill="#059669"/>
-            <rect x="14" width="14" height="28" rx="4" fill="#f8fafc"/>
-            <path d="M16.5 9.2a5.5 5.5 0 1 0 0 9.6 4.4 4.4 0 1 1 0-9.6Z" fill="#dc2626"/>
-            <path d="M16.3 12.1l.6 1.5 1.6.1-1.2 1 .4 1.5-1.4-.8-1.3.8.3-1.5-1.2-1 1.6-.1.6-1.5Z" fill="#dc2626"/>
+      <!-- HOVER TOOLTIP -->
+      <div id="map-tooltip" class="tooltip hidden" role="tooltip"></div>
+    </main>
+
+    <!-- FLOATING SIDEBAR / ATLAS INSPECTOR -->
+    <aside class="panel" id="side-panel">
+      <header class="panel-header">
+        <div class="brand">
+          <svg class="brand-flag" viewBox="0 0 24 16" width="22" height="15" aria-hidden="true">
+            <rect width="12" height="16" rx="1.5" fill="#1e6f50"/>
+            <rect x="12" width="12" height="16" rx="1.5" fill="#fafaf8"/>
+            <path d="M14 4.7a3.6 3.6 0 1 0 0 6.6 2.85 2.85 0 1 1 0-6.6Z" fill="#c92a2a"/>
+            <path d="M13.9 6.7l.4.95 1.05.08-.8.65.24 1-.89-.53-.88.53.24-1-.8-.65 1.04-.08.4-.95Z" fill="#c92a2a"/>
           </svg>
+          <span class="brand-name">algeria-geo</span>
+          <span class="brand-ver">1.2.0</span>
         </div>
-        <div>
-          <div class="brand-title">
-            <span>algeria-geo</span>
-            <span class="version-pill">v1.2.0</span>
+
+        <div class="header-actions">
+          <div class="lang-switch" role="group" aria-label="Language">
+            <button class="lang-btn" data-lang="ar" type="button">عربي</button>
+            <button class="lang-btn" data-lang="fr" type="button">FR</button>
+            <button class="lang-btn active" data-lang="en" type="button">EN</button>
           </div>
-          <div class="brand-sub" data-i18n="subtitle">Interactive Vector Atlas · 69 Wilayas · 0 Deps</div>
-        </div>
-      </div>
-
-      <button id="cmd-trigger" class="cmd-trigger" type="button" aria-label="Quick search">
-        <svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="9" r="6"/><path d="M13.5 13.5L17 17" stroke-linecap="round"/></svg>
-        <span data-i18n="cmdHint">Quick jump to any wilaya, commune, or postal code…</span>
-        <kbd>Ctrl K</kbd>
-      </button>
-
-      <div class="topbar-controls">
-        <div class="seg" role="group" aria-label="Language">
-          <button class="seg-btn" data-lang="ar" type="button">العربية</button>
-          <button class="seg-btn" data-lang="fr" type="button">FR</button>
-          <button class="seg-btn active" data-lang="en" type="button">EN</button>
-        </div>
-        <button id="theme-toggle" class="icon-btn" type="button" title="Toggle theme" aria-label="Toggle theme">
-          <svg id="theme-icon-sun" class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="10" r="3.5"/><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4" stroke-linecap="round"/></svg>
-          <svg id="theme-icon-moon" class="ic hidden" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M16.5 11.7A6.8 6.8 0 0 1 8.3 3.5a6.8 6.8 0 1 0 8.2 8.2Z" stroke-linejoin="round"/></svg>
-        </button>
-        <a class="gh-link" href="https://github.com/test-bit-sys/algeria-geo" target="_blank" rel="noopener noreferrer">
-          <svg class="ic" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 1.8a8.2 8.2 0 0 0-2.59 15.98c.41.08.56-.18.56-.39v-1.4c-2.28.5-2.76-1.1-2.76-1.1-.37-.95-.91-1.2-.91-1.2-.75-.51.06-.5.06-.5.83.06 1.26.85 1.26.85.74 1.26 1.93.9 2.4.69.07-.53.29-.9.52-1.1-1.82-.21-3.74-.91-3.74-4.05 0-.9.32-1.63.85-2.2-.08-.21-.37-1.04.08-2.17 0 0 .69-.22 2.26.84a7.8 7.8 0 0 1 4.12 0c1.57-1.06 2.26-.84 2.26-.84.45 1.13.16 1.96.08 2.17.53.57.85 1.3.85 2.2 0 3.15-1.92 3.84-3.75 4.04.3.26.56.76.56 1.54v2.28c0 .22.15.48.57.39A8.2 8.2 0 0 0 10 1.8Z" clip-rule="evenodd"/></svg>
-          <span>GitHub</span>
-        </a>
-      </div>
-    </div>
-  </header>
-
-  <main class="container main-content">
-    <!-- HERO KPI & ERA RIBBON -->
-    <section class="hero-strip">
-      <div class="era-bar card-glass">
-        <div class="era-meta">
-          <span class="pulse-dot"></span>
-          <span class="label-sm" data-i18n="eraLabel">Administrative Reform Era</span>
-        </div>
-        <div class="seg era-seg" role="group" aria-label="Administrative Era">
-          <button class="seg-btn active" data-era="69" type="button">
-            <span class="era-num">69</span>
-            <span class="era-yr" data-i18n="era69Short">2026 Reform</span>
+          <button id="theme-toggle" class="icon-btn" type="button" title="Toggle theme" aria-label="Toggle theme">
+            <svg id="ic-moon" class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M16.2 11.8A6.5 6.5 0 0 1 8.2 3.8a6.5 6.5 0 1 0 8 8Z" stroke-linejoin="round"/></svg>
+            <svg id="ic-sun" class="ic hidden" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="3.2"/><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.8 4.8l1.4 1.4M13.8 13.8l1.4 1.4M15.2 4.8l-1.4 1.4M6.2 13.8l-1.4 1.4" stroke-linecap="round"/></svg>
           </button>
-          <button class="seg-btn" data-era="58" type="button">
-            <span class="era-num">58</span>
-            <span class="era-yr" data-i18n="era58Short">2019 Law</span>
-          </button>
-          <button class="seg-btn" data-era="48" type="button">
-            <span class="era-num">48</span>
-            <span class="era-yr" data-i18n="era48Short">1984 Classic</span>
+          <a class="icon-btn" href="https://github.com/test-bit-sys/algeria-geo" target="_blank" rel="noopener noreferrer" title="GitHub Repository" aria-label="GitHub">
+            <svg class="ic" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 1.8a8.2 8.2 0 0 0-2.59 15.98c.41.08.56-.18.56-.39v-1.4c-2.28.5-2.76-1.1-2.76-1.1-.37-.95-.91-1.2-.91-1.2-.75-.51.06-.5.06-.5.83.06 1.26.85 1.26.85.74 1.26 1.93.9 2.4.69.07-.53.29-.9.52-1.1-1.82-.21-3.74-.91-3.74-4.05 0-.9.32-1.63.85-2.2-.08-.21-.37-1.04.08-2.17 0 0 .69-.22 2.26.84a7.8 7.8 0 0 1 4.12 0c1.57-1.06 2.26-.84 2.26-.84.45 1.13.16 1.96.08 2.17.53.57.85 1.3.85 2.2 0 3.15-1.92 3.84-3.75 4.04.3.26.56.76.56 1.54v2.28c0 .22.15.48.57.39A8.2 8.2 0 0 0 10 1.8Z" clip-rule="evenodd"/></svg>
+          </a>
+          <button id="panel-collapse" class="icon-btn" type="button" title="Hide panel" aria-label="Hide panel">
+            <svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12.5 5.5L8 10l4.5 4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
         </div>
+      </header>
+
+      <!-- SEARCH BAR (ALWAYS ACCESSIBLE) -->
+      <div class="search-section">
+        <div class="search-field">
+          <svg class="ic search-ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2L17 17" stroke-linecap="round"/></svg>
+          <input id="search-input" type="search" autocomplete="off" data-i18n-placeholder="searchPlaceholder" placeholder="Search wilaya, commune, Arabizi, or code…" />
+          <kbd id="search-kbd">/</kbd>
+        </div>
+        <div id="search-dropdown" class="search-dropdown hidden"></div>
       </div>
 
-      <div class="kpi-grid">
-        <div class="kpi-card card-glass">
-          <div class="kpi-val" id="stat-wilayas">69</div>
-          <div class="kpi-lbl" data-i18n="wilayas">Wilayas</div>
+      <!-- HISTORICAL ERA TIMELINE -->
+      <div class="era-section">
+        <div class="era-tabs" role="group" aria-label="Administrative Era">
+          <button class="era-btn" data-era="48" type="button">
+            <span class="era-year">1984</span>
+            <span class="era-count">48</span>
+          </button>
+          <button class="era-btn" data-era="58" type="button">
+            <span class="era-year">2019</span>
+            <span class="era-count">58</span>
+          </button>
+          <button class="era-btn active" data-era="69" type="button">
+            <span class="era-year">2026</span>
+            <span class="era-count">69</span>
+          </button>
         </div>
-        <div class="kpi-card card-glass">
-          <div class="kpi-val" id="stat-dairas">538</div>
-          <div class="kpi-lbl" data-i18n="dairas">Daïras</div>
-        </div>
-        <div class="kpi-card card-glass">
-          <div class="kpi-val" id="stat-communes">1,541</div>
-          <div class="kpi-lbl" data-i18n="communes">Communes</div>
-        </div>
-        <div class="kpi-card card-glass kpi-accent">
-          <div class="kpi-val" id="stat-delta">+11</div>
-          <div class="kpi-lbl" id="stat-delta-lbl" data-i18n="newInEra">New in 2026</div>
-        </div>
+        <div class="summary-line" id="summary-line">69 wilayas · 538 daïras · 1,541 communes</div>
       </div>
-    </section>
 
-    <!-- MAIN STUDIO WORKSPACE -->
-    <div class="workspace">
-      <!-- LEFT: INTERACTIVE MAP STUDIO -->
-      <section class="map-studio card-glass" id="map-studio">
-        <div class="studio-head">
-          <div>
-            <h1 class="studio-title" data-i18n="mapTitle">Interactive Vector Atlas</h1>
-            <p class="studio-hint" data-i18n="mapHint">Drag to pan · Scroll to zoom · Click any wilaya · Double-click to focus</p>
-          </div>
+      <!-- SECTION NAVIGATION -->
+      <nav class="panel-nav" role="tablist">
+        <button class="nav-tab active" data-tab="inspect" role="tab" aria-selected="true" type="button" data-i18n="tabInspect">Inspect</button>
+        <button class="nav-tab" data-tab="spatial" role="tab" aria-selected="false" type="button" data-i18n="tabSpatial">Spatial</button>
+        <button class="nav-tab" data-tab="export" role="tab" aria-selected="false" type="button" data-i18n="tabExport">Code &amp; Data</button>
+      </nav>
 
-          <div class="studio-controls-top">
-            <div class="seg mode-seg" role="group" aria-label="Map Color Mode">
-              <button class="seg-btn active" data-mode="era" type="button" data-i18n="modeEra">Reform Era</button>
-              <button class="seg-btn" data-mode="density" type="button" data-i18n="modeDensity">Density</button>
-              <button class="seg-btn" data-mode="phone" type="button" data-i18n="modePhone">Phone Zones</button>
-              <button class="seg-btn" data-mode="minimal" type="button" data-i18n="modeMinimal">Minimal</button>
-            </div>
+      <!-- PANEL SCROLLABLE BODY -->
+      <div class="panel-body">
+        <!-- TAB 1: INSPECT -->
+        <section class="tab-view active" id="view-inspect">
+          <div id="wilaya-card" class="wilaya-card"></div>
 
-            <div class="export-group">
-              <button id="download-svg" class="btn-ghost" type="button" title="Download SVG">SVG</button>
-              <button id="download-png" class="btn-ghost" type="button" title="Download High-Res PNG">PNG 2x</button>
-              <button id="copy-svg" class="btn-ghost" type="button" data-i18n="copySvg">Copy SVG</button>
+          <div class="list-controls">
+            <input id="commune-filter" type="search" autocomplete="off" data-i18n-placeholder="filterCommunes" placeholder="Filter communes or postal code…" />
+            <div class="mini-seg" role="group">
+              <button class="mini-seg-btn active" data-insp-view="flat" type="button" data-i18n="viewFlat">List</button>
+              <button class="mini-seg-btn" data-insp-view="grouped" type="button" data-i18n="viewGrouped">Daïras</button>
             </div>
           </div>
-        </div>
 
-        <div class="map-stage" id="map-stage">
-          <div class="map-grid-bg" aria-hidden="true"></div>
-          <div id="map-viewport" class="map-viewport">
-            <div id="map-container" class="map-container" aria-live="polite"></div>
-          </div>
-
-          <!-- FLOATING ZOOM & CAMERA DOCK -->
-          <div class="map-dock" role="toolbar" aria-label="Map Controls">
-            <button id="btn-zoom-in" class="dock-btn" type="button" title="Zoom In (+)">
-              <svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 4.5v11M4.5 10h11" stroke-linecap="round"/></svg>
-            </button>
-            <button id="btn-zoom-out" class="dock-btn" type="button" title="Zoom Out (-)">
-              <svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M4.5 10h11" stroke-linecap="round"/></svg>
-            </button>
-            <div class="dock-sep"></div>
-            <button id="btn-focus" class="dock-btn" type="button" title="Fly to Selected Wilaya">
-              <svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="3"/><path d="M10 2.5v2.5M10 15v2.5M2.5 10H5M15 10h2.5" stroke-linecap="round"/></svg>
-            </button>
-            <button id="btn-reset" class="dock-btn" type="button" title="Reset View">
-              <svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 10a6 6 0 1 0 1.8-4.3L4 7.5M4 3.5v4h4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </button>
-            <div class="dock-sep"></div>
-            <button id="btn-labels" class="dock-btn" type="button" title="Toggle Wilaya Codes (01–69)">
-              <span class="dock-text">#</span>
-            </button>
-            <button id="btn-clear-overlay" class="dock-btn hidden" type="button" title="Clear Map Pins &amp; Arc">
-              <svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9" stroke-linecap="round"/></svg>
-            </button>
-            <button id="btn-fullscreen" class="dock-btn" type="button" title="Fullscreen Map">
-              <svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3.5 7.5v-4h4M16.5 7.5v-4h-4M3.5 12.5v4h4M16.5 12.5v4h-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </button>
-          </div>
-
-          <!-- ZOOM PERCENTAGE & ACTIVE SELECTION PILL -->
-          <div class="map-hud-bottom">
-            <div class="hud-pill" id="hud-selection">16 · Alger</div>
-            <div class="hud-pill hud-mono" id="hud-zoom">100%</div>
-          </div>
-
-          <!-- RICH FLOATING TOOLTIP -->
-          <div id="map-tooltip" class="map-tooltip hidden" role="tooltip"></div>
-        </div>
-
-        <div class="legend" id="map-legend"></div>
-      </section>
-
-      <!-- RIGHT: INTERACTIVE INSPECTOR & TOOLS -->
-      <aside class="side-panel card-glass">
-        <div class="tabs" role="tablist">
-          <button class="tab-btn active" data-tab="search" role="tab" aria-selected="true" type="button">
-            <svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2L17 17" stroke-linecap="round"/></svg>
-            <span data-i18n="tabSearch">Search</span>
-          </button>
-          <button class="tab-btn" data-tab="inspector" role="tab" aria-selected="false" type="button">
-            <svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3.5" width="14" height="13" rx="2.5"/><path d="M7 8h6M7 11.5h4" stroke-linecap="round"/></svg>
-            <span data-i18n="tabInspector">Inspector</span>
-          </button>
-          <button class="tab-btn" data-tab="tools" role="tab" aria-selected="false" type="button">
-            <svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 2.5l6.5 3.7v7.6L10 17.5l-6.5-3.7V6.2L10 2.5Z"/><path d="M10 10v7.5M10 10l6.5-3.8M10 10L3.5 6.2"/></svg>
-            <span data-i18n="tabTools">Spatial Tools</span>
-          </button>
-        </div>
-
-        <!-- TAB 1: SMART SEARCH -->
-        <div class="tab-panel active" id="panel-search">
-          <div class="input-wrap">
-            <svg class="ic input-ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2L17 17" stroke-linecap="round"/></svg>
-            <input id="search-input" type="search" autocomplete="off" data-i18n-placeholder="searchPlaceholder" placeholder="Try: war9la, 9sentina, Algiers, تمنراست, 16000…" />
-          </div>
-          <div class="chips" id="search-chips">
-            <button class="chip" type="button" data-q="war9la">war9la</button>
-            <button class="chip" type="button" data-q="9sentina">9sentina</button>
-            <button class="chip" type="button" data-q="3in defla">3in defla</button>
-            <button class="chip" type="button" data-q="Algiers">Algiers</button>
-            <button class="chip" type="button" data-q="تمنراست">تمنراست</button>
-            <button class="chip" type="button" data-q="إليزي">إليزي</button>
-            <button class="chip" type="button" data-q="عين صالح">عين صالح</button>
-            <button class="chip" type="button" data-q="16000">16000</button>
-            <button class="chip" type="button" data-q="0319">0319</button>
-          </div>
-          <div id="search-results" class="results-list"></div>
-        </div>
-
-        <!-- TAB 2: WILAYA INSPECTOR -->
-        <div class="tab-panel" id="panel-inspector">
-          <div id="inspector-header" class="inspector-hero"></div>
-          <div class="inspector-toolbar">
-            <input id="commune-filter" type="search" autocomplete="off" data-i18n-placeholder="filterCommunes" placeholder="Filter communes by name, ONS or postal code…" />
-            <div class="seg seg-sm" role="group" aria-label="View Mode">
-              <button class="seg-btn active" data-insp-view="flat" type="button" data-i18n="viewFlat">List</button>
-              <button class="seg-btn" data-insp-view="grouped" type="button" data-i18n="viewGrouped">By Daïra</button>
-            </div>
-          </div>
-          <div class="inspector-actions-row">
-            <button id="insp-fly" class="btn-soft" type="button" data-i18n="flyToWilaya">Fly to Wilaya</button>
-            <button id="copy-json" class="btn-soft" type="button" data-i18n="copyJson">Copy JSON</button>
-            <button id="copy-csv" class="btn-soft" type="button" data-i18n="copyCsv">Copy CSV</button>
-          </div>
           <div id="commune-list" class="commune-list"></div>
-        </div>
+        </section>
 
-        <!-- TAB 3: SPATIAL & CASCADING TOOLS -->
-        <div class="tab-panel" id="panel-tools">
-          <div class="tool-block">
-            <div class="tool-head">
-              <h2 class="tool-title" data-i18n="cascadeTitle">Cascading Dropdowns</h2>
-              <span class="tool-tag">O(1)</span>
+        <!-- TAB 2: SPATIAL -->
+        <section class="tab-view" id="view-spatial">
+          <div class="field-group">
+            <div class="group-head">
+              <span class="group-label" data-i18n="distTitle">Distance (Haversine)</span>
+              <button id="clear-arc-btn" class="text-btn hidden" type="button" data-i18n="clear">Clear</button>
             </div>
-            <div class="form-grid">
-              <label>
-                <span data-i18n="wilaya">Wilaya</span>
-                <select id="dd-wilaya"></select>
-              </label>
-              <label>
-                <span data-i18n="daira">Daïra</span>
-                <select id="dd-daira"></select>
-              </label>
-              <label>
-                <span data-i18n="commune">Commune</span>
-                <select id="dd-commune"></select>
-              </label>
+            <div class="inline-row">
+              <input id="dist-a" type="text" value="1601" aria-label="Origin ONS code" />
+              <span class="sep-arrow">→</span>
+              <input id="dist-b" type="text" value="3101" aria-label="Destination ONS code" />
+              <button id="dist-calc" class="solid-btn" type="button" data-i18n="plot">Plot</button>
             </div>
-            <div id="dd-summary" class="code-box"></div>
+            <div class="quick-links">
+              <button class="q-link dist-preset" type="button" data-a="1601" data-b="3101" data-i18n="presetAlgOran">Alger → Oran</button>
+              <button class="q-link dist-preset" type="button" data-a="1601" data-b="1101" data-i18n="presetAlgTam">Alger → Tamanghasset</button>
+              <button class="q-link dist-preset" type="button" data-a="0319" data-b="0301" data-i18n="presetAflLag">Aflou → Laghouat</button>
+              <button class="q-link dist-preset" type="button" data-a="2301" data-b="3701" data-i18n="presetAnnTin">Annaba → Tindouf</button>
+            </div>
+            <div id="dist-result" class="mono-out"></div>
           </div>
 
-          <div class="tool-block">
-            <div class="tool-head">
-              <h2 class="tool-title" data-i18n="distTitle">Distance Calculator (On-Map Arc)</h2>
-              <span class="tool-tag">Haversine</span>
+          <div class="field-group">
+            <div class="group-head">
+              <span class="group-label" data-i18n="nearestTitle">Nearest Commune (GPS)</span>
+              <button id="geo-my-loc" class="text-btn" type="button" data-i18n="myLoc">Use my location</button>
             </div>
-            <div class="form-row">
-              <input id="dist-a" type="text" value="1601" placeholder="1601" />
-              <span class="arrow">↔</span>
-              <input id="dist-b" type="text" value="3101" placeholder="3101" />
-              <button id="dist-calc" class="btn-primary" type="button" data-i18n="calculate">Plot</button>
+            <div class="inline-row">
+              <input id="geo-lat" type="number" step="0.0001" value="34.1128" aria-label="Latitude" />
+              <input id="geo-lon" type="number" step="0.0001" value="2.1022" aria-label="Longitude" />
+              <button id="geo-find" class="solid-btn" type="button" data-i18n="locate">Locate</button>
             </div>
-            <div class="chips">
-              <button class="chip dist-preset" type="button" data-a="1601" data-b="3101" data-i18n="presetAlgOran">Alger ↔ Oran</button>
-              <button class="chip dist-preset" type="button" data-a="1601" data-b="1101" data-i18n="presetAlgTam">Alger ↔ Tamanghasset</button>
-              <button class="chip dist-preset" type="button" data-a="0319" data-b="0301" data-i18n="presetAflLag">Aflou ↔ Laghouat</button>
-              <button class="chip dist-preset" type="button" data-a="2301" data-b="3701" data-i18n="presetAnnTin">Annaba ↔ Tindouf</button>
+            <div class="quick-links">
+              <button class="q-link geo-preset" type="button" data-lat="36.7753" data-lon="3.0602" data-i18n="presetAlgiers">Algiers</button>
+              <button class="q-link geo-preset" type="button" data-lat="34.1128" data-lon="2.1022" data-i18n="presetAflou">Aflou (59 / 03)</button>
+              <button class="q-link geo-preset" type="button" data-lat="31.6804" data-lon="6.0729" data-i18n="presetHassi">Hassi Messaoud</button>
             </div>
-            <div id="dist-result" class="code-box"></div>
+            <div id="geo-result" class="mono-out"></div>
           </div>
 
-          <div class="tool-block">
-            <div class="tool-head">
-              <h2 class="tool-title" data-i18n="nearestTitle">Nearest Commune (GPS Radar)</h2>
-              <button id="geo-my-loc" class="btn-mini" type="button" data-i18n="myLoc">Use My GPS</button>
+          <div class="field-group">
+            <div class="group-head">
+              <span class="group-label" data-i18n="cascadeTitle">Cascading Select</span>
             </div>
-            <div class="form-row">
-              <input id="geo-lat" type="number" step="0.0001" value="34.1128" placeholder="Lat" />
-              <input id="geo-lon" type="number" step="0.0001" value="2.1022" placeholder="Lon" />
-              <button id="geo-find" class="btn-primary" type="button" data-i18n="find">Locate</button>
+            <div class="stack-fields">
+              <select id="dd-wilaya" aria-label="Wilaya"></select>
+              <select id="dd-daira" aria-label="Daïra"></select>
+              <select id="dd-commune" aria-label="Commune"></select>
             </div>
-            <div class="chips">
-              <button class="chip geo-preset" type="button" data-lat="36.7753" data-lon="3.0602" data-i18n="presetAlgiers">Algiers</button>
-              <button class="chip geo-preset" type="button" data-lat="34.1128" data-lon="2.1022" data-i18n="presetAflou">Aflou (59 / 03)</button>
-              <button class="chip geo-preset" type="button" data-lat="31.6804" data-lon="6.0729" data-i18n="presetHassi">Hassi Messaoud</button>
-            </div>
-            <div id="geo-result" class="code-box"></div>
+            <div id="dd-summary" class="mono-out"></div>
           </div>
-        </div>
-      </aside>
-    </div>
+        </section>
 
-    <!-- LIVE DEVELOPER CODE & DOWNLOADS -->
-    <section class="dev-section card-glass">
-      <div class="dev-head">
-        <div>
-          <h2 class="studio-title" data-i18n="devTitle">Live Code Snippet &amp; Distributions</h2>
-          <p class="studio-hint" data-i18n="devHint">Automatically tailored to your currently selected wilaya and administrative era.</p>
-        </div>
-        <div class="dev-actions">
-          <div class="seg" role="group" aria-label="Code Language">
-            <button class="seg-btn active" data-code-tab="ts" type="button">TypeScript</button>
-            <button class="seg-btn" data-code-tab="py" type="button">Python</button>
-            <button class="seg-btn" data-code-tab="react" type="button">React SVG</button>
-          </div>
-          <button id="copy-snippet" class="btn-primary" type="button" data-i18n="copyCode">Copy Code</button>
-        </div>
-      </div>
-
-      <div class="dev-grid">
-        <pre id="live-code" class="live-code"></pre>
-
-        <div class="dl-panel">
-          <div class="dl-card">
-            <div class="dl-title" data-i18n="installPkg">Install Package</div>
-            <div class="install-lines">
-              <button class="copy-cmd" type="button" data-copy="npm install algeria-geo"><code>npm install algeria-geo</code><span class="copy-tag">Copy</span></button>
-              <button class="copy-cmd" type="button" data-copy="pip install algeria-geo"><code>pip install algeria-geo</code><span class="copy-tag">Copy</span></button>
+        <!-- TAB 3: CODE & EXPORT -->
+        <section class="tab-view" id="view-export">
+          <div class="field-group">
+            <div class="group-head">
+              <span class="group-label" data-i18n="exportMap">Export Current Map</span>
+            </div>
+            <div class="btn-row">
+              <button id="download-svg" class="outline-btn" type="button">SVG</button>
+              <button id="download-png" class="outline-btn" type="button">PNG 2x</button>
+              <button id="copy-svg" class="outline-btn" type="button" data-i18n="copySvg">Copy SVG</button>
             </div>
           </div>
-          <div class="dl-card">
-            <div class="dl-title" data-i18n="downloadsTitle">Ready-to-Use Files</div>
-            <div class="dl-links">
-              <a href="https://github.com/test-bit-sys/algeria-geo/raw/main/exports/algeria_communes_69_simple.xlsx" target="_blank" rel="noopener">Excel Simple (.xlsx)</a>
-              <a href="https://github.com/test-bit-sys/algeria-geo/raw/main/exports/algeria_geo_69_wilayas.xlsx" target="_blank" rel="noopener">Excel 4-Sheet (.xlsx)</a>
-              <a href="https://github.com/test-bit-sys/algeria-geo/raw/main/exports/algeria_complete.csv" target="_blank" rel="noopener">CSV UTF-8 BOM</a>
+
+          <div class="field-group">
+            <div class="group-head">
+              <span class="group-label" data-i18n="liveCode">Code Snippet</span>
+              <div class="mini-seg" role="group">
+                <button class="mini-seg-btn active" data-code-tab="ts" type="button">TS</button>
+                <button class="mini-seg-btn" data-code-tab="py" type="button">Py</button>
+                <button class="mini-seg-btn" data-code-tab="react" type="button">JSX</button>
+              </div>
+            </div>
+            <pre id="live-code" class="code-snippet"></pre>
+            <button id="copy-snippet" class="solid-btn full" type="button" data-i18n="copyCode">Copy Code</button>
+          </div>
+
+          <div class="field-group">
+            <div class="group-head">
+              <span class="group-label" data-i18n="installPkg">Packages &amp; Datasets</span>
+            </div>
+            <div class="stack-fields">
+              <button class="copy-row" type="button" data-copy="npm install algeria-geo"><code>npm install algeria-geo</code><span data-i18n="copy">Copy</span></button>
+              <button class="copy-row" type="button" data-copy="pip install algeria-geo"><code>pip install algeria-geo</code><span data-i18n="copy">Copy</span></button>
+            </div>
+            <div class="dl-list">
+              <a href="https://github.com/test-bit-sys/algeria-geo/raw/main/exports/algeria_communes_69_simple.xlsx" target="_blank" rel="noopener">Excel Simple (.xlsx) ↗</a>
+              <a href="https://github.com/test-bit-sys/algeria-geo/raw/main/exports/algeria_geo_69_wilayas.xlsx" target="_blank" rel="noopener">Excel 4-Sheet (.xlsx) ↗</a>
+              <a href="https://github.com/test-bit-sys/algeria-geo/raw/main/exports/algeria_complete.csv" target="_blank" rel="noopener">CSV UTF-8 BOM ↗</a>
               <a href="https://github.com/test-bit-sys/algeria-geo/releases/latest" target="_blank" rel="noopener">SQL / JSON / GeoJSON ↗</a>
             </div>
           </div>
-        </div>
+        </section>
       </div>
-    </section>
-  </main>
 
-  <footer class="footer container" dir="ltr">
-    <p>
-      <strong>algeria-geo v1.2.0</strong> · MIT License · Boundaries &amp; OSM-derived coordinates ©
-      <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL 1.0).
-    </p>
-  </footer>
+      <footer class="panel-footer" dir="ltr">
+        <span>MIT · Boundaries © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL 1.0)</span>
+      </footer>
+    </aside>
 
-  <!-- COMMAND PALETTE MODAL (Ctrl+K) -->
-  <div id="cmd-backdrop" class="cmd-backdrop hidden" aria-hidden="true">
-    <div class="cmd-modal" role="dialog" aria-modal="true" aria-label="Quick Search">
-      <div class="cmd-input-row">
-        <svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2L17 17" stroke-linecap="round"/></svg>
-        <input id="cmd-input" type="search" autocomplete="off" data-i18n-placeholder="cmdPlaceholder" placeholder="Search wilaya, daira, commune, Arabizi, or postal code…" />
-        <kbd>ESC</kbd>
+    <!-- RE-OPEN PANEL FLOATING BUTTON (WHEN COLLAPSED) -->
+    <button id="panel-reopen" class="floating-pill reopen-btn hidden" type="button" aria-label="Open panel">
+      <svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 6h12M4 10h12M4 14h8" stroke-linecap="round"/></svg>
+      <span>algeria-geo</span>
+    </button>
+
+    <!-- BOTTOM FLOATING MAP LAYER & LEGEND BAR -->
+    <div class="bottom-bar" id="bottom-bar">
+      <div class="floating-pill mode-bar" role="group" aria-label="Map Layer">
+        <button class="mode-btn active" data-mode="era" type="button" data-i18n="modeEra">Reform</button>
+        <button class="mode-btn" data-mode="density" type="button" data-i18n="modeDensity">Density</button>
+        <button class="mode-btn" data-mode="phone" type="button" data-i18n="modePhone">Phone</button>
+        <button class="mode-btn" data-mode="minimal" type="button" data-i18n="modeMinimal">Mono</button>
+        <span class="bar-div"></span>
+        <button id="btn-labels" class="mode-btn" type="button" title="Toggle Wilaya Codes" data-i18n="codes">Codes</button>
       </div>
-      <div id="cmd-list" class="cmd-list"></div>
+      <div id="map-legend" class="floating-pill legend-bar"></div>
+    </div>
+
+    <!-- BOTTOM-RIGHT COMPACT ZOOM RAIL -->
+    <div class="zoom-rail" role="toolbar" aria-label="Map Navigation">
+      <button id="btn-zoom-in" class="rail-btn" type="button" title="Zoom in (+)">
+        <svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 4.5v11M4.5 10h11" stroke-linecap="round"/></svg>
+      </button>
+      <button id="btn-zoom-out" class="rail-btn" type="button" title="Zoom out (-)">
+        <svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4.5 10h11" stroke-linecap="round"/></svg>
+      </button>
+      <span class="rail-sep"></span>
+      <button id="btn-focus" class="rail-btn" type="button" title="Focus selected wilaya">
+        <svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="10" r="2.8"/><path d="M10 2.5v2.5M10 15v2.5M2.5 10H5M15 10h2.5" stroke-linecap="round"/></svg>
+      </button>
+      <button id="btn-reset" class="rail-btn" type="button" title="Fit Algeria">
+        <svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4.5 10a5.5 5.5 0 1 0 1.6-3.9L4.5 7.5M4.5 4v3.5H8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button id="btn-clear-overlay" class="rail-btn hidden" type="button" title="Clear pin &amp; route">
+        <svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 6l8 8M14 6l-8 8" stroke-linecap="round"/></svg>
+      </button>
+      <div class="zoom-readout" id="hud-zoom">100%</div>
     </div>
   </div>
 
-  <!-- TOAST NOTIFICATION -->
+  <!-- TOAST -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <script type="module" src="./app.js"></script>

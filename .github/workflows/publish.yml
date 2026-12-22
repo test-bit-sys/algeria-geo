@@ -37,6 +37,10 @@ jobs:
 
       - name: Publish to npm
         run: |
+          if [ -z "${NODE_AUTH_TOKEN}" ]; then
+            echo "::notice::NPM_TOKEN secret is not set; skipping npm publish. Add NPM_TOKEN in repository Secrets and re-run to publish."
+            exit 0
+          fi
           cd packages/node
           npm publish --access public
         env:
@@ -67,6 +71,10 @@ jobs:
           TWINE_USERNAME: __token__
           TWINE_PASSWORD: ${{ secrets.PYPI_API_TOKEN }}
         run: |
+          if [ -z "${TWINE_PASSWORD}" ]; then
+            echo "::notice::PYPI_API_TOKEN secret is not set; skipping PyPI upload. Add PYPI_API_TOKEN in repository Secrets and re-run to publish."
+            exit 0
+          fi
           cd packages/python
           twine upload dist/*
 

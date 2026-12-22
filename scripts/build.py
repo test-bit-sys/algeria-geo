@@ -17,13 +17,16 @@ LAT_RANGE = (18.9, 37.2)
 LON_RANGE = (-8.7, 12.0)
 # Wilaya 16 (Alger) operates under special administrative circumscriptions without dairas.
 WILAYAS_WITHOUT_DAIRAS = {"16"}
+REGIONS = ("north", "highlands", "south")
+API_VERSION = "1.3.0"
+PAGES_API_BASE = "https://test-bit-sys.github.io/algeria-geo/api/v1"
 REPO_RAW_BASE = "https://raw.githubusercontent.com/test-bit-sys/algeria-geo/main"
 REPO_BLOB_BASE = "https://github.com/test-bit-sys/algeria-geo/blob/main"
 
 Row = dict[str, Any]
 
 W_FIELDS = ("code", "name_ar", "name_fr", "name_en", "dairas_count", "communes_count",
-            "phone_code", "is_new_wilaya", "era")
+            "phone_code", "is_new_wilaya", "era", "region")
 D_FIELDS = ("code", "wilaya_code", "name_ar", "name_fr", "name_en",
             "wilaya_code_58", "wilaya_code_48")
 C_FIELDS = ("code", "daira_code", "wilaya_code", "name_ar", "name_fr", "name_en",
@@ -90,6 +93,8 @@ def validate(wilayas: list[Row], dairas: list[Row], communes: list[Row],
         pc = w.get("phone_code")
         if pc is not None and not (isinstance(pc, str) and PHONE.fullmatch(pc)):
             errors.append(f"wilaya {c}: phone_code must be null or like '021'")
+        if w.get("region") not in REGIONS:
+            errors.append(f"wilaya {c}: region must be one of {REGIONS}, got {w.get('region')!r}")
 
     dmap: dict[str, Row] = {}
     for d in dairas:
@@ -153,14 +158,16 @@ def validate(wilayas: list[Row], dairas: list[Row], communes: list[Row],
     return errors, warnings
 
 
-def enrich(wilayas: list[Row], dairas: list[Row], communes: list[Row]) -> list[Row]:
-    dc = Counter(d["wilaya_code"] for d in dairas)
-    cc = Counter(c["wilaya_code"] for c in communes)
+def enrich(wilayas: list[Row], dairas: list[Row], communes: list[Row], era: int = 69) -> list[Row]:
+    field = "wilaya_code" if era == 69 else f"wilaya_code_{era}"
+    dc = Counter(d[field] for d in dairas)
+    cc = Counter(c[field] for c in communes)
     return [{
         "code": w["code"], "name_ar": w["name_ar"], "name_fr": w["name_fr"], "name_en": w["name_en"],
         "dairas_count": dc[w["code"]], "communes_count": cc[w["code"]],
         "phone_code": w.get("phone_code"), "is_new_wilaya": int(w["code"]) > 58, "era": w["era"],
-    } for w in wilayas]
+        "region": w["region"],
+    } for w in wilayas if int(w["code"]) <= era]
 
 
 def project(rows: list[Row], fields: tuple[str, ...]) -> list[Row]:
@@ -230,7 +237,8 @@ CREATE TABLE wilayas (
   communes_count SMALLINT NOT NULL,
   phone_code VARCHAR(4),
   is_new_wilaya SMALLINT NOT NULL,
-  era SMALLINT NOT NULL
+  era SMALLINT NOT NULL,
+  region VARCHAR(16) NOT NULL
 ){tail};
 
 CREATE TABLE dairas (
@@ -647,6 +655,63 @@ def emit_python(
             (root / "packages" / "python" / doc).write_text(content, encoding="utf-8")
 
 
+def emit_static_api(
+    dist: Path, raw_wilayas: list[Row], wil: list[Row], dai: list[Row], com: list[Row],
+    tree: dict[str, Any]
+) -> None:
+    """Emit a static, CORS-friendly JSON REST API v1 tree under dist/api/v1/."""
+    api = dist / "api" / "v1"
+    write_json(api / "wilayas.json", wil)
+    write_json(api / "dairas.json", dai)
+    write_json(api / "communes.json", com)
+    write_json(api / "tree.json", tree)
+
+    # Individual wilaya endpoints: /api/v1/wilayas/01.json .. 69.json
+    d_by_w: dict[str, list[Row]] = defaultdict(list)
+    c_by_w: dict[str, list[Row]] = defaultdict(list)
+    for d in dai:
+        d_by_w[d["wilaya_code"]].append(d)
+    for c in com:
+        c_by_w[c["wilaya_code"]].append(c)
+    for w in wil:
+        write_json(api / "wilayas" / f"{w['code']}.json", {
+            **w,
+            "dairas": d_by_w.get(w["code"], []),
+            "communes": c_by_w.get(w["code"], []),
+        })
+
+    # Era endpoints: /api/v1/eras/{48,58,69}/wilayas.json
+    for era in (48, 58, 69):
+        write_json(api / "eras" / str(era) / "wilayas.json", enrich(raw_wilayas, dai, com, era=era))
+
+    # Region endpoints: /api/v1/regions/{north,highlands,south}.json
+    for region in REGIONS:
+        write_json(api / "regions" / f"{region}.json", [w for w in wil if w["region"] == region])
+
+    # Discovery manifest: /api/v1/index.json
+    write_json(api / "index.json", {
+        "name": "algeria-geo",
+        "version": API_VERSION,
+        "base_url": PAGES_API_BASE,
+        "counts": {"wilayas": len(wil), "dairas": len(dai), "communes": len(com)},
+        "eras": [48, 58, 69],
+        "regions": list(REGIONS),
+        "endpoints": {
+            "wilayas": f"{PAGES_API_BASE}/wilayas.json",
+            "wilaya_detail": f"{PAGES_API_BASE}/wilayas/{{code}}.json",
+            "dairas": f"{PAGES_API_BASE}/dairas.json",
+            "communes": f"{PAGES_API_BASE}/communes.json",
+            "tree": f"{PAGES_API_BASE}/tree.json",
+            "era_wilayas": f"{PAGES_API_BASE}/eras/{{48|58|69}}/wilayas.json",
+            "region_wilayas": f"{PAGES_API_BASE}/regions/{{north|highlands|south}}.json",
+            "map_geojson_simplified": f"{PAGES_API_BASE}/maps/algeria-69.simplified.geojson",
+            "map_geojson": f"{PAGES_API_BASE}/maps/algeria-69.geojson",
+            "map_svg": f"{PAGES_API_BASE}/maps/algeria-{{69|58|48}}.svg",
+        },
+        "license": "MIT (code & compilation); OSM-derived coordinates & boundaries under ODbL 1.0",
+    })
+
+
 def emit_node(
     root: Path, wil: list[Row], dai: list[Row], com: list[Row],
     map_paths: dict[str, str], delta_58: dict[str, str], delta_48: dict[str, str]
@@ -656,7 +721,7 @@ def emit_node(
         return f"export const {name}: readonly {typ}[] = [\n{lines}\n];\n" if rows \
             else f"export const {name}: readonly {typ}[] = [];\n"
 
-    w = [[r["code"], r["name_ar"], r["name_fr"], r["name_en"], r["phone_code"], r["era"]] for r in wil]
+    w = [[r["code"], r["name_ar"], r["name_fr"], r["name_en"], r["phone_code"], r["era"], r["region"]] for r in wil]
     d = [[r["code"], r["wilaya_code"], r["name_ar"], r["name_fr"], r["name_en"],
           r["wilaya_code_58"], r["wilaya_code_48"]] for r in dai]
     c = [[r["code"], r["daira_code"], r["wilaya_code"], r["name_ar"], r["name_fr"], r["name_en"],
@@ -725,12 +790,13 @@ def main(argv: list[str] | None = None) -> int:
     wil = enrich(wilayas, dairas, communes)
     dai = project(dairas, D_FIELDS)
     com = project(communes, C_FIELDS)
+    tree = build_tree(wil, dai, com)
     dist = root / "dist"
 
     write_json(dist / "wilayas.min.json", wil)
     write_json(dist / "dairas.min.json", dai)
     write_json(dist / "communes.min.json", com)
-    write_json(dist / "tree.min.json", build_tree(wil, dai, com))
+    write_json(dist / "tree.min.json", tree)
     write_csv(dist / "csv" / "wilayas.csv", W_FIELDS, wil)
     write_csv(dist / "csv" / "dairas.csv", D_FIELDS, dai)
     write_csv(dist / "csv" / "communes.csv", C_FIELDS, com)
@@ -738,6 +804,7 @@ def main(argv: list[str] | None = None) -> int:
     (dist / "algeria_geo.sql").write_text(build_sql(wil, dai, com, mysql=False), encoding="utf-8")
     (dist / "algeria_geo.mysql.sql").write_text(build_sql(wil, dai, com, mysql=True), encoding="utf-8")
     emit_maps(dist, wil, dai, com, map_paths, delta_58, delta_48, gj)
+    emit_static_api(dist, wilayas, wil, dai, com, tree)
 
     if not args.no_packages:
         emit_python(root, wil, dai, com, map_paths, delta_58, delta_48)

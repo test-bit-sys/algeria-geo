@@ -35,7 +35,7 @@
             <path d="M13.9 6.7l.4.95 1.05.08-.8.65.24 1-.89-.53-.88.53.24-1-.8-.65 1.04-.08.4-.95Z" fill="#c92a2a"/>
           </svg>
           <span class="brand-name">algeria-geo</span>
-          <span class="brand-ver">1.2.0</span>
+          <span class="brand-ver">1.3.0</span>
         </div>
 
         <div class="header-actions">
@@ -182,6 +182,7 @@
               <div class="mini-seg" role="group">
                 <button class="mini-seg-btn active" data-code-tab="ts" type="button">TS</button>
                 <button class="mini-seg-btn" data-code-tab="py" type="button">Py</button>
+                <button class="mini-seg-btn" data-code-tab="rest" type="button">REST</button>
                 <button class="mini-seg-btn" data-code-tab="react" type="button">JSX</button>
               </div>
             </div>
@@ -198,10 +199,10 @@
               <button class="copy-row" type="button" data-copy="pip install algeria-geo"><code>pip install algeria-geo</code><span data-i18n="copy">Copy</span></button>
             </div>
             <div class="dl-list">
+              <a href="https://test-bit-sys.github.io/algeria-geo/api/v1/index.json" target="_blank" rel="noopener">REST API v1 (.json) ↗</a>
               <a href="https://github.com/test-bit-sys/algeria-geo/raw/main/exports/algeria_communes_69_simple.xlsx" target="_blank" rel="noopener">Excel Simple (.xlsx) ↗</a>
               <a href="https://github.com/test-bit-sys/algeria-geo/raw/main/exports/algeria_geo_69_wilayas.xlsx" target="_blank" rel="noopener">Excel 4-Sheet (.xlsx) ↗</a>
-              <a href="https://github.com/test-bit-sys/algeria-geo/raw/main/exports/algeria_complete.csv" target="_blank" rel="noopener">CSV UTF-8 BOM ↗</a>
-              <a href="https://github.com/test-bit-sys/algeria-geo/releases/latest" target="_blank" rel="noopener">SQL / JSON / GeoJSON ↗</a>
+              <a href="https://github.com/test-bit-sys/algeria-geo/releases/latest" target="_blank" rel="noopener">SQL / CSV / GeoJSON ↗</a>
             </div>
           </div>
         </section>
@@ -222,6 +223,7 @@
     <div class="bottom-bar" id="bottom-bar">
       <div class="floating-pill mode-bar" role="group" aria-label="Map Layer">
         <button class="mode-btn active" data-mode="era" type="button" data-i18n="modeEra">Reform</button>
+        <button class="mode-btn" data-mode="region" type="button" data-i18n="modeRegion">Region</button>
         <button class="mode-btn" data-mode="density" type="button" data-i18n="modeDensity">Density</button>
         <button class="mode-btn" data-mode="phone" type="button" data-i18n="modePhone">Phone</button>
         <button class="mode-btn" data-mode="minimal" type="button" data-i18n="modeMinimal">Mono</button>

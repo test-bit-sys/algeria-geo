@@ -96,7 +96,7 @@ def get_map_svg(
             f'    <path id="wilaya-{w.code}" class="{safe_attr_class}" data-code="{w.code}" '
             f'data-name-ar="{_escape_xml(w.name_ar)}" data-name-fr="{_escape_xml(w.name_fr)}" '
             f'data-name-en="{_escape_xml(w.name_en)}" data-phone-code="{phone}" data-era="{w.era}" '
-            f'data-dairas="{w.dairas_count}" data-communes="{w.communes_count}" d="{d}" />'
+            f'data-region="{_escape_xml(w.region)}" data-dairas="{w.dairas_count}" data-communes="{w.communes_count}" d="{d}" />'
         )
 
     paths_str = "\n".join(path_lines)

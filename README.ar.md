@@ -28,7 +28,8 @@
   [![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)](https://pypi.org/project/algeria-geo/)
   [![TypeScript](https://img.shields.io/badge/typescript-ready-3178C6?logo=typescript&logoColor=white)](https://www.npmjs.com/package/algeria-geo/)
   [![Runtime Dependencies](https://img.shields.io/badge/runtime%20deps-0-brightgreen.svg)](#المميزات-الرئيسية)
-  [![المعاينة التفاعلية](https://img.shields.io/badge/معاينة_مباشرة-خريطة_تفاعلية-10B981?logo=githubpages&logoColor=white)](https://test-bit-sys.github.io/algeria-geo/)
+  [![المعاينة التفاعلية](https://img.shields.io/badge/معاينة_مباشرة-أطلس_تفاعلي-10B981?logo=githubpages&logoColor=white)](https://test-bit-sys.github.io/algeria-geo/)
+  [![Static REST API](https://img.shields.io/badge/REST_API-v1_JSON-0EA5E9?logo=json&logoColor=white)](https://test-bit-sys.github.io/algeria-geo/api/v1/index.json)
 
   <br/>
 
@@ -51,6 +52,7 @@
   - [TypeScript / JavaScript](#typescript--javascript)
   - [Python](#python)
 - [جدول الواجهة البرمجية (API)](#جدول-الواجهة-البرمجية-api)
+- [واجهة REST API مجانية بصيغة JSON (v1)](#واجهة-rest-api-مجانية-بصيغة-json-v1)
 - [خريطة SVG تفاعلية و GeoJSON](#خريطة-svg-تفاعلية-و-geojson)
 - [الحقب الإدارية التاريخية (48، 58، 69)](#الحقب-الإدارية-التاريخية-48-58-69)
 - [توزيعات البيانات الجاهزة (SQL, CSV, JSON)](#توزيعات-البيانات-الجاهزة)
@@ -223,6 +225,7 @@ dropdown = geo.to_dropdown_options(lang="ar")
 |---|---|---|
 | `get_wilaya(id, era=69)` | `getWilaya(id, era = 69)` | جلب ولاية بالرمز الرقمي (`16`، `"16"`) أو بالاسم (عربي / فرنسي / لاتيني) |
 | `get_wilayas(era=69)` | `getWilayas(era = 69)` | عرض قائمة الولايات التابعة لحقبة إدارية معينة |
+| `get_wilayas_by_region(region, era)` | `getWilayasByRegion(region, era)` | تصفية الولايات حسب الإقليم (`"north"` الشمال، `"highlands"` الهضاب العليا، `"south"` الجنوب) |
 | `get_daira(code)` | `getDaira(code)` | جلب دائرة برمزها الرباعي |
 | `get_dairas(wilaya_code, era=69)` | `getDairas(wilayaCode, era = 69)` | جلب جميع الدوائر التابعة لولاية محددة |
 | `get_all_dairas(era=69)` | `getAllDairas(era = 69)` | عرض جميع دوائر القطر الجزائري في حقبة معينة |
@@ -244,6 +247,25 @@ dropdown = geo.to_dropdown_options(lang="ar")
 | `get_map_svg(era=69, ...)` | `getMapSvg(options?)` | توليد خريطة SVG متكاملة بحدود دقيقة مدمجة لحقبة 48 أو 58 أو 69 |
 | `get_wilaya_svg_path(code, era=69)` | `getWilayaSvgPath(code, era = 69)` | جلب مسار الرسم المتجه (`d`) لولاية معينة في حقبة محددة |
 | `WILAYA_SVG_PATHS` | `WILAYA_SVG_PATHS` | قاموس/كائن يربط رمز كل ولاية (تقسيم 69) بمسار الـ SVG الخاص بها |
+
+---
+
+## واجهة REST API مجانية بصيغة JSON (v1)
+
+إذا كنت تطور بـ **Laravel/PHP أو Flutter/Dart أو Go أو C# أو JavaScript** دون تثبيت أي مكتبة، يمكنك استدعاء واجهة JSON الثابتة المجانية مباشرة (مع دعم CORS تلقائي):
+
+- **فهرس الروابط:** [`https://test-bit-sys.github.io/algeria-geo/api/v1/index.json`](https://test-bit-sys.github.io/algeria-geo/api/v1/index.json)
+
+| المسار (Endpoint) | الوصف |
+|---|---|
+| `GET /api/v1/wilayas.json` | جميع الولايات الـ 69 مع الإقليم (`region`) والعدّادات ورموز الهاتف |
+| `GET /api/v1/wilayas/{code}.json` | تفاصيل ولاية واحدة (`01`–`69`) مع دوائرها وبلدياتها |
+| `GET /api/v1/dairas.json` | جميع الدوائر الـ 538 مع التسلسل التاريخي |
+| `GET /api/v1/communes.json` | جميع البلديات الـ 1,541 مع الرموز البريدية والإحداثيات |
+| `GET /api/v1/tree.json` | الشجرة الكاملة (`ولايات ← دوائر ← بلديات`) |
+| `GET /api/v1/eras/{48\|58\|69}/wilayas.json` | قائمة الولايات دقيقة حسب حقبة 1984 أو 2019 أو 2026 |
+| `GET /api/v1/regions/{north\|highlands\|south}.json` | تصفية الولايات حسب الإقليم الجغرافي (الشمال، الهضاب، الجنوب) |
+| `GET /api/v1/maps/algeria-69.simplified.geojson` | ملف GeoJSON خفيف وسريع للويب (`79 KB`) |
 
 ---
 

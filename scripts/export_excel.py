@@ -162,15 +162,18 @@ def main(argv: list[str] | None = None) -> int:
         "اسم الولاية (عربي)\nNom (Ar)",
         "اسم الولاية (فرنسي)\nNom (Fr)",
         "اسم الولاية (إنجليزي)\nNom (En)",
+        "الإقليم\nRégion",
         "رمز الهاتف\nCode Tél",
         "عدد الدوائر\nNb Daïras",
         "عدد البلديات\nNb Communes",
         "ولاية جديدة (2026)\nNouvelle Wilaya",
     ]
     ws_w.append(w_headers)
+    region_ar = {"north": "الشمال", "highlands": "الهضاب العليا", "south": "الجنوب"}
     for w in wilayas:
         ws_w.append([
             w["code"], w["name_ar"], w["name_fr"], w["name_en"],
+            region_ar.get(w.get("region", ""), w.get("region", "")),
             w.get("phone_code") or "", w["dairas_count"], w["communes_count"],
             "نعم" if w["is_new_wilaya"] else "لا",
         ])
@@ -225,8 +228,8 @@ def main(argv: list[str] | None = None) -> int:
     # 3. Clean relational CSV exports (sorted 01..69)
     write_utf8_bom_csv(
         out_dir / "wilayas.csv",
-        ["code", "name_ar", "name_fr", "name_en", "phone_code", "dairas_count", "communes_count", "is_new_wilaya"],
-        [[w["code"], w["name_ar"], w["name_fr"], w["name_en"], w.get("phone_code") or "",
+        ["code", "name_ar", "name_fr", "name_en", "region", "phone_code", "dairas_count", "communes_count", "is_new_wilaya"],
+        [[w["code"], w["name_ar"], w["name_fr"], w["name_en"], w.get("region", ""), w.get("phone_code") or "",
           w["dairas_count"], w["communes_count"], str(w["is_new_wilaya"]).lower()] for w in wilayas],
     )
     write_utf8_bom_csv(

@@ -47,8 +47,18 @@ AR_TOKEN_FIXES = {
 }
 
 
+CASE_FIXES = {
+    "MOHAMED BELOUIZDAD": "Mohamed Belouizdad",
+    "HOUARI BOUMEDIENE": "Houari Boumediene",
+}
+
+
 def fix_arabic(text: str) -> str:
     return " ".join(AR_TOKEN_FIXES.get(tok, tok) for tok in text.split(" "))
+
+
+def fix_case(text: str) -> str:
+    return CASE_FIXES.get(text, text)
 
 
 def pad(code: str) -> str:
@@ -75,6 +85,7 @@ def main() -> int:
     if wilaya_path.exists():
         existing_wilayas = json.loads(wilaya_path.read_text(encoding="utf-8"))
     phone_codes = {row["code"]: row.get("phone_code") for row in existing_wilayas}
+    regions = {row["code"]: row.get("region") for row in existing_wilayas}
 
     commune_path = ROOT / "data" / "communes.json"
     existing_communes: list[dict[str, Any]] = []
@@ -90,6 +101,8 @@ def main() -> int:
         code = pad(row["code"])
         number = int(code)
         name_ar = fix_arabic(row["name_ar"])
+        if code == "03":
+            name_ar = "الأغواط"
         if code == "33":
             name_ar = "إليزي"
         wilayas.append({
@@ -99,6 +112,7 @@ def main() -> int:
             "name_en": ascii_fold(row["name_fr"]),
             "phone_code": phone_codes.get(code),
             "era": 48 if number <= 48 else 58 if number <= 58 else 69,
+            "region": regions.get(code),
         })
 
     dairas = []
@@ -109,12 +123,13 @@ def main() -> int:
         d_name_ar = fix_arabic(row["name_ar"])
         if code == "3301":
             d_name_ar = "إليزي"
+        d_name_fr = fix_case(row["name_fr"])
         dairas.append({
             "code": code,
             "wilaya_code": wilaya,
             "name_ar": d_name_ar,
-            "name_fr": row["name_fr"],
-            "name_en": ascii_fold(row["name_fr"]),
+            "name_fr": d_name_fr,
+            "name_en": ascii_fold(d_name_fr),
             "wilaya_code_58": old_wilaya,
             "wilaya_code_48": ancestor(old_wilaya, parent_by_code, 48),
         })
@@ -129,13 +144,14 @@ def main() -> int:
         c_name_ar = fix_arabic(row["name_ar"])
         if code == "3301":
             c_name_ar = "إليزي"
+        c_name_fr = fix_case(row["name_fr"])
         communes.append({
             "code": code,
             "daira_code": daira_code,
             "wilaya_code": wilaya,
             "name_ar": c_name_ar,
-            "name_fr": row["name_fr"],
-            "name_en": ascii_fold(row["name_fr"]),
+            "name_fr": c_name_fr,
+            "name_en": ascii_fold(c_name_fr),
             "post_code": prev_post,
             "latitude": prev_lat,
             "longitude": prev_lon,

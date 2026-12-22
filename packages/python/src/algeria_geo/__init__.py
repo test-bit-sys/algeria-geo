@@ -3,20 +3,22 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any, Dict, List, Optional, Union
 
-from .index import CoordInput, GeoIndex, default_index
+from .index import CoordInput, GeoIndex, REGIONS, default_index
 from .map import get_map_svg, get_wilaya_svg_path, load_svg_paths
-from .models import Commune, Daira, Match, NearestCommune, SearchResult, Wilaya
+from .models import Commune, Daira, Match, NearestCommune, Region, SearchResult, Wilaya
 
 if TYPE_CHECKING:
     WILAYA_SVG_PATHS: Dict[str, str]
 
-__version__ = "1.2.0"
+__version__ = "1.3.0"
 __all__ = [
     "Commune",
     "Daira",
     "GeoIndex",
     "Match",
     "NearestCommune",
+    "REGIONS",
+    "Region",
     "SearchResult",
     "WILAYA_SVG_PATHS",
     "Wilaya",
@@ -38,6 +40,7 @@ __all__ = [
     "get_wilaya_by_phone_code",
     "get_wilaya_svg_path",
     "get_wilayas_by_phone_code",
+    "get_wilayas_by_region",
     "get_wilayas",
     "search",
     "to_commune_dropdown_options",
@@ -62,6 +65,11 @@ def get_wilaya(identifier: Identifier, era: int = 69) -> Optional[Wilaya]:
 def get_wilayas(era: int = 69) -> List[Wilaya]:
     """List all wilayas defined in a given boundary era (48, 58, or 69) with era-accurate counts."""
     return default_index().get_wilayas(era)
+
+
+def get_wilayas_by_region(region: str, era: int = 69) -> List[Wilaya]:
+    """List all wilayas belonging to a geographic region ('north', 'highlands', or 'south') in a given era."""
+    return default_index().get_wilayas_by_region(region, era)
 
 
 def get_daira(code: Identifier) -> Optional[Daira]:

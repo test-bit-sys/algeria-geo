@@ -2,10 +2,11 @@ import { COMMUNES, DAIRAS, WILAYAS } from "./data.js";
 import { normalize, phoneticKey, similarity } from "./text.js";
 import type {
   Commune, Coordinates, Daira, DropdownOption, Era, Lang, Match,
-  NearestCommune, SearchLang, SearchOptions, SearchResult, Wilaya,
+  NearestCommune, Region, SearchLang, SearchOptions, SearchResult, Wilaya,
 } from "./types.js";
 
 export const ERAS: readonly Era[] = [48, 58, 69];
+export const REGIONS: readonly Region[] = ["north", "highlands", "south"];
 const LANGS: readonly Lang[] = ["ar", "fr", "en"];
 const MIN_SCORE = 0.6;
 const EARTH_RADIUS_KM = 6371.0088;
@@ -122,6 +123,7 @@ function build(): Index {
         phone_code: r[4],
         is_new_wilaya: Number(r[0]) > 58,
         era: r[5],
+        region: r[6],
       });
       list.push(w);
       wilayaByEraCode.set(`${era}:${w.code}`, w);
@@ -284,6 +286,15 @@ export function getWilaya(identifier: string | number, era: Era = 69): Wilaya | 
 export function getWilayas(era: Era = 69): Wilaya[] {
   checkEra(era);
   return [...(index().wilayasByEra.get(era) ?? [])];
+}
+
+/** List all wilayas belonging to a geographic region ('north', 'highlands', or 'south') in a given era. */
+export function getWilayasByRegion(region: Region, era: Era = 69): Wilaya[] {
+  checkEra(era);
+  if (!REGIONS.includes(region)) {
+    throw new RangeError(`region must be one of ${REGIONS.join(", ")}, got ${String(region)}`);
+  }
+  return (index().wilayasByEra.get(era) ?? []).filter((w) => w.region === region);
 }
 
 /** Look up a daira by its 4-digit code (e.g. "0301", 301). */

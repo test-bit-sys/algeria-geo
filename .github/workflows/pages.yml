@@ -43,11 +43,13 @@ jobs:
           npm ci
           npm run build
 
-      - name: Assemble Static Site
+      - name: Assemble Static Site & JSON API v1
         run: |
-          mkdir -p _site/lib
+          mkdir -p _site/lib _site/api/v1/maps
           cp -r docs/* _site/
           cp packages/node/dist/esm/*.js _site/lib/
+          cp -r dist/api/v1/* _site/api/v1/
+          cp dist/maps/algeria-69.geojson dist/maps/algeria-69.simplified.geojson dist/maps/algeria-69.svg dist/maps/algeria-58.svg dist/maps/algeria-48.svg _site/api/v1/maps/
 
       - name: Configure Pages
         uses: actions/configure-pages@v5

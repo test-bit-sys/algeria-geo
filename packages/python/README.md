@@ -28,7 +28,8 @@
   [![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)](https://pypi.org/project/algeria-geo/)
   [![TypeScript](https://img.shields.io/badge/typescript-ready-3178C6?logo=typescript&logoColor=white)](https://www.npmjs.com/package/algeria-geo/)
   [![Runtime Dependencies](https://img.shields.io/badge/runtime%20deps-0-brightgreen.svg)](#features)
-  [![Live Demo](https://img.shields.io/badge/Live_Demo-Interactive_Map-10B981?logo=githubpages&logoColor=white)](https://test-bit-sys.github.io/algeria-geo/)
+  [![Live Demo](https://img.shields.io/badge/Live_Demo-Interactive_Atlas-10B981?logo=githubpages&logoColor=white)](https://test-bit-sys.github.io/algeria-geo/)
+  [![Static REST API](https://img.shields.io/badge/REST_API-v1_JSON-0EA5E9?logo=json&logoColor=white)](https://test-bit-sys.github.io/algeria-geo/api/v1/index.json)
 
   <br/>
 
@@ -49,6 +50,7 @@
   - [TypeScript / JavaScript](#typescript--javascript)
   - [Python](#python)
 - [API Reference](#api-reference)
+- [Free Static JSON REST API (v1)](#free-static-json-rest-api-v1)
 - [Interactive SVG Map & GeoJSON](#interactive-svg-map--geojson)
 - [Historical Eras (48, 58, 69)](#historical-eras-48-58-69)
 - [Data Distributions (JSON, CSV, SQL)](#data-distributions)
@@ -223,6 +225,7 @@ dropdown = geo.to_dropdown_options(lang="fr")
 |---|---|---|
 | `get_wilaya(id, era=69)` | `getWilaya(id, era = 69)` | Look up wilaya by code (`16`, `"16"`) or name in Ar/Fr/En |
 | `get_wilayas(era=69)` | `getWilayas(era = 69)` | List all wilayas active in the given boundary era |
+| `get_wilayas_by_region(region, era)` | `getWilayasByRegion(region, era)` | Filter wilayas by region (`"north"`, `"highlands"`, `"south"`) for e-commerce & shipping |
 | `get_daira(code)` | `getDaira(code)` | Look up a single daira by its 4-digit code |
 | `get_dairas(wilaya_code, era=69)` | `getDairas(wilayaCode, era = 69)` | List all dairas belonging to a wilaya |
 | `get_all_dairas(era=69)` | `getAllDairas(era = 69)` | List all dairas across Algeria for an era |
@@ -244,6 +247,30 @@ dropdown = geo.to_dropdown_options(lang="fr")
 | `get_map_svg(era=69, ...)` | `getMapSvg(options?)` | Generate standalone SVG map with merged boundaries for era 48, 58, or 69 |
 | `get_wilaya_svg_path(code, era=69)` | `getWilayaSvgPath(code, era = 69)` | Return SVG path geometry (`d` attribute) for a wilaya in a given era |
 | `WILAYA_SVG_PATHS` | `WILAYA_SVG_PATHS` | Dictionary/Record mapping era-69 wilaya code to SVG path `d` |
+
+---
+
+## Free Static JSON REST API (v1)
+
+Need Algeria's 69 wilayas from **PHP/Laravel, Flutter/Dart, Go, Rust, C#, or plain `fetch()`** without installing a package? A free, CORS-enabled static JSON API is hosted directly on GitHub Pages:
+
+- **Discovery Manifest:** [`https://test-bit-sys.github.io/algeria-geo/api/v1/index.json`](https://test-bit-sys.github.io/algeria-geo/api/v1/index.json)
+
+| Endpoint | Description |
+|---|---|
+| `GET /api/v1/wilayas.json` | All 69 wilayas with `region`, counts, phone codes, and era |
+| `GET /api/v1/wilayas/{code}.json` | Single wilaya (`01`–`69`) with nested `dairas` and `communes` |
+| `GET /api/v1/dairas.json` | All 538 dairas with historical lineage |
+| `GET /api/v1/communes.json` | All 1,541 communes with postal codes and GPS coordinates |
+| `GET /api/v1/tree.json` | Complete nested tree (`Wilayas → Dairas → Communes`) |
+| `GET /api/v1/eras/{48\|58\|69}/wilayas.json` | Era-accurate wilaya list for 1984, 2019, or 2026 |
+| `GET /api/v1/regions/{north\|highlands\|south}.json` | Wilayas filtered by geographic region |
+| `GET /api/v1/maps/algeria-69.simplified.geojson` | Lightweight web-ready GeoJSON (`79 KB`) |
+
+```js
+const alger = await fetch("https://test-bit-sys.github.io/algeria-geo/api/v1/wilayas/16.json").then(r => r.json());
+console.log(alger.name_ar, alger.region, alger.communes.length); // "الجزائر", "north", 57
+```
 
 ---
 

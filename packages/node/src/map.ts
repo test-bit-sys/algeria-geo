@@ -87,7 +87,7 @@ export function getMapSvg(options: MapSvgOptions = {}): string {
       return (
         `    <path id="wilaya-${w.code}" class="${safeAttrClass}" data-code="${w.code}" ` +
         `data-name-ar="${escapeXml(w.name_ar)}" data-name-fr="${escapeXml(w.name_fr)}" data-name-en="${escapeXml(w.name_en)}" ` +
-        `data-phone-code="${phone}" data-era="${w.era}" data-dairas="${w.dairas_count}" ` +
+        `data-phone-code="${phone}" data-era="${w.era}" data-region="${escapeXml(w.region)}" data-dairas="${w.dairas_count}" ` +
         `data-communes="${w.communes_count}" d="${d}" />`
       );
     })

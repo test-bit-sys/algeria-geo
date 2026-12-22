@@ -12,10 +12,14 @@ def test_lookup_by_code_name_and_aliases():
     assert geo.get_wilaya("unknown_nonexistent") is None
 
     # Clean Arabic spelling fixes (ي instead of ى)
+    assert geo.get_wilaya("03").name_ar == "الأغواط"
     assert geo.get_wilaya("04").name_ar == "أم البواقي"
     assert geo.get_wilaya("15").name_ar == "تيزي وزو"
     assert geo.get_wilaya("22").name_ar == "سيدي بلعباس"
     assert geo.get_wilaya("39").name_ar == "الوادي"
+    assert geo.get_commune("1604").name_fr == "Mohamed Belouizdad"
+    assert geo.get_commune("2427").name_fr == "Houari Boumediene"
+    assert geo.get_daira("2427").name_fr == "Houari Boumediene"
 
     # Curated aliases & disambiguated phonetic collisions
     assert geo.get_wilaya("Algiers").code == "16"
@@ -57,6 +61,22 @@ def test_eras_and_era_accurate_counts():
 
     for era in (48, 58, 69):
         assert sum(w.communes_count for w in geo.get_wilayas(era)) == 1541
+
+
+def test_regions_classification_and_filtering():
+    assert geo.REGIONS == ("north", "highlands", "south")
+    assert geo.get_wilaya("16").region == "north"
+    assert geo.get_wilaya("59").region == "highlands"
+    assert geo.get_wilaya("11").region == "south"
+    assert geo.get_wilaya("16").to_dict()["region"] == "north"
+
+    assert len(geo.get_wilayas_by_region("north")) == 25
+    assert len(geo.get_wilayas_by_region("highlands")) == 25
+    assert len(geo.get_wilayas_by_region("south")) == 19
+    assert len(geo.get_wilayas_by_region("highlands", era=58)) == 14
+    assert len(geo.get_wilayas_by_region("south", era=48)) == 9
+    with pytest.raises(ValueError):
+        geo.get_wilayas_by_region("invalid")
 
 
 def test_official_commune_and_daira_coverage():

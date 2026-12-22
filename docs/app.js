@@ -31,10 +31,14 @@ const I18N = {
     installPkg: "Packages & Datasets",
     copy: "Copy",
     modeEra: "Reform",
+    modeRegion: "Region",
     modeDensity: "Density",
     modePhone: "Phone",
     modeMinimal: "Mono",
     codes: "Codes",
+    regNorth: "North",
+    regHighlands: "Highlands",
+    regSouth: "South",
     leg48: "1984 (01–48)",
     leg58: "2019 (49–58)",
     leg69: "2026 (59–69)",
@@ -87,10 +91,14 @@ const I18N = {
     installPkg: "الحزم والملفات",
     copy: "نسخ",
     modeEra: "التقسيم",
+    modeRegion: "الإقليم",
     modeDensity: "الكثافة",
     modePhone: "الهاتف",
     modeMinimal: "أحادي",
     codes: "الأرقام",
+    regNorth: "الشمال",
+    regHighlands: "الهضاب العليا",
+    regSouth: "الجنوب",
     leg48: "1984 (01–48)",
     leg58: "2019 (49–58)",
     leg69: "2026 (59–69)",
@@ -143,10 +151,14 @@ const I18N = {
     installPkg: "Paquets & Fichiers",
     copy: "Copier",
     modeEra: "Réforme",
+    modeRegion: "Région",
     modeDensity: "Densité",
     modePhone: "Indicatifs",
     modeMinimal: "Mono",
     codes: "Codes",
+    regNorth: "Nord",
+    regHighlands: "Hauts Plateaux",
+    regSouth: "Sud",
     leg48: "1984 (01–48)",
     leg58: "2019 (49–58)",
     leg69: "2026 (59–69)",
@@ -518,6 +530,9 @@ async function init() {
     if (state.colorMode === "era") {
       return w.era === 69 ? "var(--era-69)" : w.era === 58 ? "var(--era-58)" : "var(--era-48)";
     }
+    if (state.colorMode === "region") {
+      return w.region === "north" ? "var(--reg-north)" : w.region === "highlands" ? "var(--reg-highlands)" : "var(--reg-south)";
+    }
     if (state.colorMode === "density") return densityFill(w.communes_count, minC, maxC);
     if (state.colorMode === "phone") return phoneColorMap.get(w.phone_code) || "var(--era-48)";
     return "var(--era-48)";
@@ -533,6 +548,11 @@ async function init() {
         `<span class="leg-item"><i class="swatch" style="background:var(--era-48)"></i>1984 <span dir="ltr">(01–48)</span></span>` +
         (state.era >= 58 ? `<span class="leg-item"><i class="swatch" style="background:var(--era-58)"></i>2019 <span dir="ltr">(49–58)</span></span>` : "") +
         (state.era >= 69 ? `<span class="leg-item"><i class="swatch" style="background:var(--era-69)"></i>2026 <span dir="ltr">(59–69)</span></span>` : "");
+    } else if (state.colorMode === "region") {
+      legendEl.innerHTML =
+        `<span class="leg-item"><i class="swatch" style="background:var(--reg-north)"></i>${t("regNorth")}</span>` +
+        `<span class="leg-item"><i class="swatch" style="background:var(--reg-highlands)"></i>${t("regHighlands")}</span>` +
+        `<span class="leg-item"><i class="swatch" style="background:var(--reg-south)"></i>${t("regSouth")}</span>`;
     } else if (state.colorMode === "density") {
       legendEl.innerHTML = `<span class="leg-item">${minC}</span><span class="density-grad"></span><span class="leg-item">${maxC} ${t("communes")}</span>`;
     } else if (state.colorMode === "phone") {
@@ -714,8 +734,9 @@ async function init() {
         `</div>`
       : "";
 
+    const regLabel = w.region === "north" ? t("regNorth") : w.region === "highlands" ? t("regHighlands") : t("regSouth");
     wilayaCard.innerHTML =
-      `<div class="wc-head"><div><div class="wc-title">${escapeHtml(w.name_ar)}</div><div class="wc-sub">${escapeHtml(w.name_fr)}</div></div><span class="wc-code">${w.code}</span></div>` +
+      `<div class="wc-head"><div><div class="wc-title">${escapeHtml(w.name_ar)}</div><div class="wc-sub">${escapeHtml(w.name_fr)} · ${escapeHtml(regLabel)}</div></div><span class="wc-code">${w.code}</span></div>` +
       `<div class="wc-stats">` +
       `<div class="wc-stat"><div class="wc-stat-v">${w.dairas_count}</div><div class="wc-stat-k">${t("dairasCap")}</div></div>` +
       `<div class="wc-stat"><div class="wc-stat-v">${w.communes_count}</div><div class="wc-stat-k">${t("communesCap")}</div></div>` +
@@ -968,18 +989,25 @@ async function init() {
     if (!w) return;
     if (state.codeTab === "ts") {
       liveCodeEl.textContent =
-`import { getWilaya, getCommunes, getWilayaSvgPath } from "algeria-geo";
+`import { getWilaya, getCommunes, getWilayasByRegion } from "algeria-geo";
 
-const wilaya   = getWilaya("${w.code}", ${state.era}); // ${w.name_fr}
+const wilaya   = getWilaya("${w.code}", ${state.era}); // ${w.name_fr} (${w.region})
 const communes = getCommunes("${w.code}", ${state.era}); // ${w.communes_count}
-const pathD    = getWilayaSvgPath("${w.code}", ${state.era});`;
+const regional = getWilayasByRegion("${w.region}", ${state.era});`;
     } else if (state.codeTab === "py") {
       liveCodeEl.textContent =
 `import algeria_geo as geo
 
-wilaya   = geo.get_wilaya("${w.code}", era=${state.era})  # ${w.name_fr}
+wilaya   = geo.get_wilaya("${w.code}", era=${state.era})  # ${w.name_fr} (${w.region})
 communes = geo.get_communes("${w.code}", era=${state.era})  # ${w.communes_count}
-svg_map  = geo.get_map_svg(era=${state.era})`;
+regional = geo.get_wilayas_by_region("${w.region}", era=${state.era})`;
+    } else if (state.codeTab === "rest") {
+      liveCodeEl.textContent =
+`// Zero-install Static JSON REST API (CORS enabled)
+const base = "https://test-bit-sys.github.io/algeria-geo/api/v1";
+
+const wilaya = await fetch(\`\${base}/wilayas/${w.code}.json\`).then(r => r.json());
+const region = await fetch(\`\${base}/regions/${w.region}.json\`).then(r => r.json());`;
     } else {
       liveCodeEl.textContent =
 `<svg viewBox="0 0 10000 9999">

@@ -28,7 +28,8 @@
   [![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)](https://pypi.org/project/algeria-geo/)
   [![TypeScript](https://img.shields.io/badge/typescript-ready-3178C6?logo=typescript&logoColor=white)](https://www.npmjs.com/package/algeria-geo/)
   [![Dépendances](https://img.shields.io/badge/runtime%20deps-0-brightgreen.svg)](#fonctionnalités)
-  [![Démo interactive](https://img.shields.io/badge/Démo_en_ligne-Carte_Interactive-10B981?logo=githubpages&logoColor=white)](https://test-bit-sys.github.io/algeria-geo/)
+  [![Démo interactive](https://img.shields.io/badge/Démo_en_ligne-Atlas_Interactif-10B981?logo=githubpages&logoColor=white)](https://test-bit-sys.github.io/algeria-geo/)
+  [![Static REST API](https://img.shields.io/badge/REST_API-v1_JSON-0EA5E9?logo=json&logoColor=white)](https://test-bit-sys.github.io/algeria-geo/api/v1/index.json)
 
   <br/>
 
@@ -49,6 +50,7 @@
   - [TypeScript / JavaScript](#typescript--javascript)
   - [Python](#python)
 - [Référence de l'API](#référence-de-lapi)
+- [API REST JSON statique gratuite (v1)](#api-rest-json-statique-gratuite-v1)
 - [Carte vectorielle SVG et GeoJSON](#carte-vectorielle-svg-et-geojson)
 - [Découpages historiques (48, 58, 69)](#découpages-historiques-48-58-69)
 - [Distributions prêtes à l'emploi (JSON, CSV, SQL)](#distributions-prêtes-à-lemploi)
@@ -223,6 +225,7 @@ dropdown = geo.to_dropdown_options(lang="fr")
 |---|---|---|
 | `get_wilaya(id, era=69)` | `getWilaya(id, era = 69)` | Trouve une wilaya par code (`16`, `"16"`) ou nom (Ar/Fr/En) |
 | `get_wilayas(era=69)` | `getWilayas(era = 69)` | Liste les wilayas valides pour une époque administrative |
+| `get_wilayas_by_region(region, era)` | `getWilayasByRegion(region, era)` | Filtre les wilayas par région (`"north"`, `"highlands"`, `"south"`) |
 | `get_daira(code)` | `getDaira(code)` | Trouve une daïra par son code à 4 chiffres |
 | `get_dairas(wilaya_code, era=69)` | `getDairas(wilayaCode, era = 69)` | Liste les daïras rattachées à une wilaya |
 | `get_all_dairas(era=69)` | `getAllDairas(era = 69)` | Liste l'ensemble des daïras d'Algérie pour une époque |
@@ -244,6 +247,25 @@ dropdown = geo.to_dropdown_options(lang="fr")
 | `get_map_svg(era=69, ...)` | `getMapSvg(options?)` | Génère la carte SVG avec frontières historiques fusionnées (48, 58, 69) |
 | `get_wilaya_svg_path(code, era=69)` | `getWilayaSvgPath(code, era = 69)` | Renvoie la géométrie vectorielle (`d`) d'une wilaya pour une époque |
 | `WILAYA_SVG_PATHS` | `WILAYA_SVG_PATHS` | Dictionnaire associant chaque code de wilaya (69) à son tracé SVG |
+
+---
+
+## API REST JSON statique gratuite (v1)
+
+Pour consommer directement les données depuis **PHP/Laravel, Flutter/Dart, Go, Rust ou un simple `fetch()`** sans installer de paquet (hébergée sur GitHub Pages avec CORS activé) :
+
+- **Catalogue des endpoints :** [`https://test-bit-sys.github.io/algeria-geo/api/v1/index.json`](https://test-bit-sys.github.io/algeria-geo/api/v1/index.json)
+
+| Endpoint | Description |
+|---|---|
+| `GET /api/v1/wilayas.json` | Les 69 wilayas avec `region`, effectifs et indicatifs téléphoniques |
+| `GET /api/v1/wilayas/{code}.json` | Détail d'une wilaya (`01`–`69`) avec ses daïras et communes |
+| `GET /api/v1/dairas.json` | Les 538 daïras avec affiliation historique |
+| `GET /api/v1/communes.json` | Les 1 541 communes avec codes postaux et coordonnées GPS |
+| `GET /api/v1/tree.json` | Arborescence complète (`Wilayas → Daïras → Communes`) |
+| `GET /api/v1/eras/{48\|58\|69}/wilayas.json` | Wilayas selon les découpages 1984, 2019 ou 2026 |
+| `GET /api/v1/regions/{north\|highlands\|south}.json` | Wilayas filtrées par grande région géographique |
+| `GET /api/v1/maps/algeria-69.simplified.geojson` | GeoJSON allégé optimisé pour le web (`79 KB`) |
 
 ---
 

@@ -13,6 +13,7 @@ from ._text import normalize, phonetic_key, similarity
 from .models import Commune, Daira, Match, NearestCommune, SearchResult, Wilaya
 
 ERAS = (48, 58, 69)
+REGIONS = ("north", "highlands", "south")
 MIN_SCORE = 0.6
 _LANGS = ("ar", "fr", "en")
 _EARTH_RADIUS_KM = 6371.0088
@@ -256,6 +257,12 @@ class GeoIndex:
     def get_wilayas(self, era: int = 69) -> List[Wilaya]:
         check_era(era)
         return list(self.wilayas_by_era.get(era, ()))
+
+    def get_wilayas_by_region(self, region: str, era: int = 69) -> List[Wilaya]:
+        check_era(era)
+        if region not in REGIONS:
+            raise ValueError(f"region must be one of {REGIONS}, got {region!r}")
+        return [w for w in self.wilayas_by_era.get(era, ()) if w.region == region]
 
     def get_daira(self, code: Identifier) -> Optional[Daira]:
         c = to_daira_code(code)

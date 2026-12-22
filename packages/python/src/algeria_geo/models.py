@@ -6,6 +6,7 @@ from typing import Any, Dict, Generic, Literal, Optional, Tuple, TypeVar
 
 Lang = Literal["ar", "fr", "en"]
 Era = Literal[48, 58, 69]
+Region = Literal["north", "highlands", "south"]
 T = TypeVar("T")
 
 
@@ -32,6 +33,7 @@ class Wilaya(_Named):
     phone_code: Optional[str]
     is_new_wilaya: bool
     era: int
+    region: str = "north"
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -44,6 +46,7 @@ class Wilaya(_Named):
             "phone_code": self.phone_code,
             "is_new_wilaya": self.is_new_wilaya,
             "era": self.era,
+            "region": self.region,
         }
 
 

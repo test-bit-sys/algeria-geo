@@ -7,6 +7,7 @@ export type {
   Lang,
   Match,
   NearestCommune,
+  Region,
   SearchLang,
   SearchOptions,
   SearchResult,
@@ -15,6 +16,7 @@ export type {
 
 export {
   ERAS,
+  REGIONS,
   getAllCommunes,
   getAllDairas,
   getCommune,
@@ -31,6 +33,7 @@ export {
   getWilayaByPhoneCode,
   getWilayas,
   getWilayasByPhoneCode,
+  getWilayasByRegion,
   search,
   toCommuneDropdownOptions,
   toDairaDropdownOptions,

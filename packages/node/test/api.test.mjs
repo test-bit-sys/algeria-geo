@@ -19,6 +19,8 @@ import {
   getWilayaSvgPath,
   getWilayas,
   getWilayasByPhoneCode,
+  getWilayasByRegion,
+  REGIONS,
   search,
   toCommuneDropdownOptions,
   toDairaDropdownOptions,
@@ -35,10 +37,14 @@ test("lookup by code, name, and aliases", () => {
   assert.equal(getWilaya("invalid"), null);
 
   // Clean Arabic spelling fixes (ي instead of ى)
+  assert.equal(getWilaya("03")?.name_ar, "الأغواط");
   assert.equal(getWilaya("04")?.name_ar, "أم البواقي");
   assert.equal(getWilaya("15")?.name_ar, "تيزي وزو");
   assert.equal(getWilaya("22")?.name_ar, "سيدي بلعباس");
   assert.equal(getWilaya("39")?.name_ar, "الوادي");
+  assert.equal(getCommune("1604")?.name_fr, "Mohamed Belouizdad");
+  assert.equal(getCommune("2427")?.name_fr, "Houari Boumediene");
+  assert.equal(getDaira("2427")?.name_fr, "Houari Boumediene");
 
   // Curated aliases & disambiguated phonetic collisions
   assert.equal(getWilaya("Algiers")?.code, "16");
@@ -80,6 +86,20 @@ test("eras and era-accurate counts", () => {
     const total = getWilayas(era).reduce((acc, w) => acc + w.communes_count, 0);
     assert.equal(total, 1541);
   }
+});
+
+test("regions classification and filtering", () => {
+  assert.deepEqual(REGIONS, ["north", "highlands", "south"]);
+  assert.equal(getWilaya("16")?.region, "north");
+  assert.equal(getWilaya("59")?.region, "highlands");
+  assert.equal(getWilaya("11")?.region, "south");
+
+  assert.equal(getWilayasByRegion("north").length, 25);
+  assert.equal(getWilayasByRegion("highlands").length, 25);
+  assert.equal(getWilayasByRegion("south").length, 19);
+  assert.equal(getWilayasByRegion("highlands", 58).length, 14);
+  assert.equal(getWilayasByRegion("south", 48).length, 9);
+  assert.throws(() => getWilayasByRegion("invalid"));
 });
 
 test("official commune and daira coverage", () => {

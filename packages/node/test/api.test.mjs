@@ -160,6 +160,13 @@ test("cross-script, alias, and numeric search", () => {
   assert.equal(getWilaya("إليزي")?.code, "33");
   assert.equal(search("إليزي").wilayas[0]?.item.code, "33");
   assert.equal(search("إليزي").communes[0]?.item.code, "3301");
+  // Without the hamza its first letters look like the article "ال", which must stay
+  assert.equal(getWilaya("اليزي")?.code, "33");
+  assert.deepEqual(search("اليزي").wilayas.map((m) => m.item.code), ["33"]);
+  assert.equal(search("اليزي").dairas[0]?.item.code, "3301");
+  assert.equal(search("اليزي").communes[0]?.item.code, "3301");
+  assert.equal(getWilaya("za"), null);
+  assert.equal(getWilaya("Esse"), null);
   assert.equal(search("عين صالح").wilayas[0]?.item.code, "53");
   assert.equal(search("عين صالح").communes[0]?.item.code, "5301");
   assert.equal(search("Algiers").wilayas[0]?.item.code, "16");

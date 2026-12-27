@@ -4,6 +4,11 @@ All notable changes to **algeria-geo** are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- TypeScript: `اليزي` (Illizi without the hamza) no longer loses its first two letters as if they were the article `ال`. `search("اليزي")` finds the daira and commune `3301` again, and short names such as `za` no longer resolve to wilaya `33`. Python was not affected.
+
 ## [1.3.0] - 2026-12-22
 
 ### Added

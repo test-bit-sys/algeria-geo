@@ -1,7 +1,8 @@
 const AR_STRIP = /[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g;
 // Match definite article with bare Alef, Alef Wasla or Alef with Hamza above, but not Alef with Hamza below (إ).
 // Also protect "اليزي" so its leading letters are not mistakenly treated as the definite article.
-const AL_PREFIX = /(^| )[\u0627\u0671\u0623]\u0644(?!يزي(?:\b|\s))(?=\S{2,})/g;
+// Its end is spelled out because \b only knows ASCII letters in JavaScript.
+const AL_PREFIX = /(^| )[\u0627\u0671\u0623]\u0644(?!يزي(?![\p{L}\p{N}_]))(?=\S{2,})/gu;
 
 const AR_ROMAN: Readonly<Record<string, string>> = {
   ا: "a", ب: "b", ت: "t", ث: "th", ج: "j", ح: "h", خ: "kh",

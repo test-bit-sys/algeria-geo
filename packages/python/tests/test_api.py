@@ -156,6 +156,13 @@ def test_search_cross_script_aliases_and_numeric():
     assert geo.get_wilaya("إليزي").code == "33"
     assert geo.search("إليزي").wilayas[0].item.code == "33"
     assert geo.search("إليزي").communes[0].item.code == "3301"
+    # Without the hamza its first letters look like the article "ال", which must stay
+    assert geo.get_wilaya("اليزي").code == "33"
+    assert [m.item.code for m in geo.search("اليزي").wilayas] == ["33"]
+    assert geo.search("اليزي").dairas[0].item.code == "3301"
+    assert geo.search("اليزي").communes[0].item.code == "3301"
+    assert geo.get_wilaya("za") is None
+    assert geo.get_wilaya("Esse") is None
     assert geo.search("عين صالح").wilayas[0].item.code == "53"
     assert geo.search("عين صالح").communes[0].item.code == "5301"
     assert geo.search("Algiers").wilayas[0].item.code == "16"
